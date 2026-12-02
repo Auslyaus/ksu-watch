@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.7.1</title>
+<title>KSU Watch 1.8.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -50,9 +50,6 @@ body.selecting .card{-webkit-user-select:none;user-select:none}
 .relline{font-size:13px;margin-top:6px;color:var(--rel);display:flex;flex-wrap:wrap;gap:4px 12px}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;color:#071222}
 .b-new{background:var(--new)}.b-upd{background:var(--upd)}.b-rel{background:var(--rel)}.b-arc{background:var(--dim)}
-.acts{display:flex;gap:6px;margin-top:10px}
-.acts button{min-height:40px}
-.acts button{flex:1}
 .more{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .more button{flex:1 1 45%;min-height:40px;font-size:13.5px;background:none}
 .empty{text-align:center;color:var(--dim);padding:30px 10px}
@@ -82,7 +79,7 @@ details[open] summary::after{content:"▴"}
 .inp input{padding-right:44px}
 .clr{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:44px;min-width:44px;padding:4px 12px;border:0;background:none;color:var(--dim);font-size:16px}
 select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
-#themeBtn{min-height:44px;padding:4px 12px;font-size:13px;flex:none}
+#themeBtn{flex:none}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .topics button{min-height:44px;padding:2px 12px;font-size:13px;border-radius:999px;color:var(--acc)}
 .sbar{display:flex;gap:8px;align-items:center;margin-top:8px}
@@ -105,14 +102,13 @@ details.notes summary::after{content:""}
 details.notes div{white-space:pre-wrap;color:var(--desc);word-break:break-word;max-height:260px;overflow:auto;border-left:2px solid var(--line);padding-left:8px}
 body.compact .desc{display:none}
 body.compact .card{padding:9px 12px;contain-intrinsic-size:auto 120px}
-body.compact .acts{margin-top:6px}
 .card{position:relative;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .card.sel{outline:2px solid var(--acc);outline-offset:-2px;background:var(--card2)}
 .card.open .desc{-webkit-line-clamp:unset;display:block}
 .card .cb{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:none}
 body.selecting .card .cb{display:block}
 .card.sel .cb{background:var(--acc);border-color:var(--acc)}
-body.selecting .card .acts{display:none}
+body.selecting .card .acts{visibility:hidden}
 .dl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--rel);color:var(--rel);font-weight:600;font-size:14px;text-decoration:none}
 .inst{font-size:13px;margin-top:6px;color:var(--dim)}
 .b-ua{background:var(--acc);color:var(--onacc)}
@@ -124,8 +120,6 @@ body.selecting .card .acts{display:none}
 .xhead .kv{flex:1;margin:0}
 .xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px}
 .icons{display:flex;gap:2px;margin-right:-8px}
-button.ib{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:var(--dim);border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
-button.ib:active{background:var(--card2);color:var(--tx)}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .qchips .chip{font-size:12.5px;padding:0 11px;min-height:32px;line-height:30px;font-weight:500}
 .qchips .chip.on{font-weight:600}
@@ -138,12 +132,36 @@ body.selecting #undo{bottom:calc(76px + env(safe-area-inset-bottom))}
 .swipe-r{box-shadow:inset 4px 0 0 var(--upd)}
 nav button{white-space:nowrap}
 .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--rel);color:var(--onacc);font-size:11px;font-weight:700;line-height:18px;vertical-align:1px}
+.mrow{display:flex;align-items:center;gap:6px;margin-top:2px}
+.mrow .meta{flex:1;min-width:0}
+.acts{display:flex;gap:0;margin:-9px -10px -9px 0;flex:none}
+button.ib{min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--dim);border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button.ib:active{background:var(--card2);color:var(--tx)}
+button.ib.on{color:var(--upd)}
+button.ib .lbl{display:none;font-size:10px;line-height:1.1;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.labels button.ib{min-width:52px;padding:2px 2px 3px}
+body.labels button.ib .lbl{display:block}
+body.labels #themeBtn .lbl,body.labels .clr .lbl{display:none}
+body.labels #themeBtn,body.labels .clr.ib{min-width:44px;padding:0}
+#tip{position:fixed;z-index:30;max-width:240px;background:var(--tx);color:var(--bg);font-size:13px;line-height:1.3;padding:6px 10px;border-radius:8px;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 2px 10px var(--shadow)}
+#tip.on{opacity:1;visibility:visible}
+.inp .sic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);display:flex;pointer-events:none}
+.inp.has-ic input{padding-left:40px}
+#btnLookup svg,#btnWatch svg{margin-right:8px;flex:none}
+#btnLookup,#btnWatch{display:inline-flex;align-items:center;justify-content:center}
+#themeBtn.ib{min-height:44px;min-width:44px;color:var(--tx)}
+#selbar .ib{color:var(--tx);min-width:44px;min-height:44px}
+#selbar .ib:disabled{opacity:.4}
+.srow .ib{margin:-10px -10px -10px 0}
+.clr.ib{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:44px;min-width:44px}
+.legend{display:grid;grid-template-columns:28px 1fr;gap:8px 10px;align-items:center;font-size:14px}
+.legend>span:nth-child(odd){color:var(--dim);display:flex}
 .hide{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>KSU Watch</h1><div class="row" style="flex-wrap:nowrap;min-width:0;justify-content:flex-end;flex:1"><div class="rate" id="rate"></div><span class="rate" id="syncSt"></span><button id="themeBtn" aria-label="Theme"></button></div></div>
+  <div class="top"><h1>KSU Watch</h1><div class="row" style="flex-wrap:nowrap;min-width:0;justify-content:flex-end;flex:1"><div class="rate" id="rate"></div><span class="rate" id="syncSt"></span><button id="themeBtn"></button></div></div>
   <nav id="tabs">
     <button data-t="feed" class="on">Feed</button>
     <button data-t="watch" id="tabFav">Favorites</button>
@@ -160,7 +178,7 @@ nav button{white-space:nowrap}
       <select id="sort" aria-label="Sort"><option value="updated">Sort: Updated</option><option value="stars">Sort: Stars</option><option value="name">Sort: Name</option><option value="best">Sort: Best match</option></select>
     </div>
     <div class="sbar">
-      <div class="inp"><input type="text" id="q" placeholder="Filter or search…" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="qClr" aria-label="Clear">✕</button></div>
+      <div class="inp has-ic"><span class="sic"></span><input type="text" id="q" placeholder="Filter or search…" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="qClr" aria-label="Clear">✕</button></div>
     </div>
     <div class="sbar hide" id="searchRow">
       <button class="grow" id="btnSearch">Search GitHub</button>
@@ -168,7 +186,7 @@ nav button{white-space:nowrap}
     </div>
     <div class="qchips" id="qchips"></div>
     <details id="adv" class="adv"><summary id="advSum">Advanced search</summary><div class="body" id="advBody"></div></details>
-    <div class="srow"><div class="status" id="feedStatus"></div><button class="sm hide" id="btnSeen">Mark all seen</button></div>
+    <div class="srow"><div class="status" id="feedStatus"></div><button class="hide" id="btnSeen"></button></div>
     <div id="feedList"></div>
     <button class="hide" id="btnMore" style="width:100%">Load more</button>
   </section>
@@ -185,19 +203,19 @@ nav button{white-space:nowrap}
       <div class="inp"><input type="text" id="addUrl" placeholder="Add repo: owner/name or GitHub URL" autocomplete="off"><button class="clr hide" id="addClr" aria-label="Clear">✕</button></div>
       <button id="btnAdd">Add</button>
     </div>
-    <div class="srow"><div class="status" id="watchStatus"></div><button class="sm hide" id="btnWSeen">Mark all seen</button></div>
+    <div class="srow"><div class="status" id="watchStatus"></div><button class="hide" id="btnWSeen"></button></div>
     <div id="watchList"></div>
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.7.1 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.8.0 · data from the GitHub API</div>
 </main>
-<div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
+<div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button id="selFav"></button><button id="selHide"></button><button id="selX"></button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.7.1';
+const VERSION = '1.8.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -213,7 +231,7 @@ function defaults() {
       autoLookup: false, showTopics: false, sync: false,
       within: 0, lang: '', favView: 'all', favWithLookup: false,
       allChip: false, relNotes: false, compact: false, topicTag: true,
-      swipe: false, relOnly: false, autoDead: false },
+      swipe: false, relOnly: false, autoDead: false, iconLabels: false },
     hidden: {},   // repoId -> {n,u,at,until?}
     owners: {},   // ownerId -> {o,at}
     pinned: {},   // repoId -> slim repo
@@ -227,7 +245,7 @@ function defaults() {
     lastLookup: {},
     changes: 0, lastExport: 0,
     mt: {},       // sync change times: 'coll:id' / 'set:key' -> {t, d?}
-    gistId: '', lastSync: 0,
+    gistId: '', lastSync: 0, tipSeen: false,
     etags: {}     // path -> etag for conditional requests (not synced)
   };
 }
@@ -467,7 +485,7 @@ async function fetchRelease(item) {
 const SYNC_FILE = 'ksu-watch-sync.json';
 const SYNC_MAPS = ['hidden', 'owners', 'pinned', 'installed', 'unstar'];
 const SYNC_SET = ['topics', 'muted', 'minStars', 'hideArchived', 'forks', 'perPage', 'starred', 'username', 'releases',
-  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup', 'allChip', 'relNotes', 'compact', 'topicTag', 'swipe', 'relOnly', 'autoDead', 'onlyFav'];
+  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup', 'allChip', 'relNotes', 'compact', 'topicTag', 'swipe', 'relOnly', 'autoDead', 'onlyFav', 'iconLabels'];
 let syncFails = 0, prevView = null, applyingSync = false, syncing = false, syncTimer = null, syncMsg = '', syncErr = false;
 function syncOn() { return !!(S && S.settings.sync && S.settings.token); }
 // flat view of everything that syncs; pinned compares existence only (refreshing repo data is not a user change)
@@ -635,6 +653,7 @@ function h(tag, props, ...kids) {
     else if (k === 'class') el.className = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'text') el.textContent = v;
+    else if (k === 'html') el.innerHTML = v; // only used with our own icon markup
     else el.setAttribute(k, v === true ? '' : v);
   }
   if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
@@ -672,6 +691,9 @@ function renderBanners() {
   if (freshStart && storageOK) b.append(h('div', { class: 'banner' }, 'Welcome! If you use KSU Watch on another device, paste your token in Settings → Sync & token to bring your lists here, or import a backup.',
     h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => openGroup('grp-sync') }, 'Set up sync'), h('button', { class: 'sm', onclick: () => openGroup('grp-backup') }, 'Import backup'),
       h('button', { class: 'sm', onclick: () => { freshStart = false; renderBanners(); } }, 'Dismiss'))));
+  if (!S.tipSeen && !S.settings.iconLabels && storageOK && (S.cache[S.settings.topic] || S.watch.at))
+    b.append(h('div', { class: 'banner' }, 'Tip: press and hold any icon to see what it does, or turn on Settings → Feed → Show icon labels.',
+      h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => { S.tipSeen = true; save(true); renderBanners(); } }, 'Got it'))));
   if (tokenBad) b.append(h('div', { class: 'banner err' }, 'GitHub rejected your token (expired or deleted). Browsing still works with public access, but sync is paused.',
     h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => openGroup('grp-sync') }, 'Fix token'))));
   if (S.changes >= BACKUP_NAG && !syncOn()) b.append(h('div', { class: 'banner' }, S.changes + ' changes since your last backup.',
@@ -709,10 +731,11 @@ function card(it, ctx) {
       kinds.map(badgeEl), ctx.name === 'search' && pinned ? h('span', { class: 'badge b-arc' }, 'FAVORITE') : null,
       it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
     it.d ? h('div', { class: 'desc' }, it.d) : null,
-    h('div', { class: 'meta' }, h('span', null, '★ ' + fmtNum(it.s)), it.l ? h('span', null, it.l) : null,
+    h('div', { class: 'mrow' }, h('div', { class: 'meta' }, h('span', null, '★ ' + fmtNum(it.s)), it.l ? h('span', null, it.l) : null,
       h('span', null, 'pushed ' + ago(it.p)), it.f ? h('span', null, 'fork') : null,
       ctx.name === 'watch' && ctx.starred && ctx.starred.has(it.id) ? h('span', null, 'starred') : null,
       S.settings.topicTag ? (tt => [tt.slice(0, 2).map(t => h('span', { class: 'ttag' }, '#' + t)), tt.length > 2 ? h('span', { class: 'ttag' }, '+' + (tt.length - 2)) : null])(topicTags(it, ctx)) : null),
+      cardActs(it, ctx, pinned, open, key)),
     hasRel ? h('div', { class: 'relline' },
       h('a', { href: r.url, target: '_blank', rel: 'noopener', style: 'color:inherit' }, '🏷 ' + r.tag), h('span', null, ago(r.date)),
       r.pre ? h('span', null, 'pre-release') : null)
@@ -722,16 +745,17 @@ function card(it, ctx) {
     (S.settings.relNotes || open) && hasRel && r.notes ? h('details', { class: 'notes', open: open || null }, h('summary', null, 'Release notes'), h('div', null, r.notes)) : null,
     S.settings.showTopics && it.t.length ? h('div', { class: 'topics' }, it.t.slice(0, 12).map(t =>
       h('button', { onclick: () => addTopic(t, true) }, '#' + t))) : null);
-  const acts = h('div', { class: 'acts' });
-  acts.append(ctx.name !== 'watch'
-      ? h('button', { class: 'sm', onclick: () => hideRepo(it) }, '✕ Hide')
-      : h('button', { class: 'sm', onclick: () => removeWatch(it, ctx) }, '✕ Remove'),
-    h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'),
-    h('button', { class: 'sm', 'aria-expanded': String(open), onclick: () => toggleOpen(key) }, open ? '▴ Less' : '▾ More'));
-  c.append(acts);
   if (open) c.append(expanded(it, ctx, r, ins));
   cardData.set(c, { it, ctx, key });
   return c;
+}
+function cardActs(it, ctx, pinned, open, key) {
+  const more = iconBtn(open ? 'less' : 'more', open ? 'Show less' : 'Show more', () => toggleOpen(key));
+  more.setAttribute('aria-expanded', String(open));
+  return h('div', { class: 'acts' },
+    ctx.name !== 'watch' ? iconBtn('hide', 'Hide this repo', () => hideRepo(it)) : iconBtn('remove', 'Remove from Favorites', () => removeWatch(it, ctx)),
+    iconBtn(pinned ? 'starOn' : 'star', pinned ? 'Remove from Favorites' : 'Add to Favorites', () => togglePin(it), pinned ? 'on' : ''),
+    more);
 }
 function expanded(it, ctx, r, ins) {
   const hasRel = r && !r.none;
@@ -757,15 +781,63 @@ function expanded(it, ctx, r, ins) {
     ));
   return x;
 }
+/* ---------- icons ---------- */
 const ICONS = {
   share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
-  select: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/>'
+  select: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/>',
+  hide: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.9M6.6 6.6A16.6 16.6 0 0 0 2.5 12s3.5 7 9.5 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  remove: '<path d="M6 6l12 12M18 6L6 18"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  starOn: '<path fill="currentColor" d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  more: '<path d="M6 9.5l6 6 6-6"/>',
+  less: '<path d="M6 14.5l6-6 6 6"/>',
+  seen: '<path d="M2.5 12.5l4 4 8-9M10.5 16.5l1 0 8-9"/>',
+  cancel: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',
+  eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  auto: '<circle cx="12" cy="12" r="8.5"/><path fill="currentColor" stroke="none" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/>'
 };
-function iconBtn(name, label, fn) {
-  const b = h('button', { class: 'ib', 'aria-label': label, title: label, onclick: fn });
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+function svg(name, size) {
+  return '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICONS[name] + '</svg>';
+}
+// icon button: the label is its accessible name, the long-press bubble, and the optional visible label
+const SHORT = { hide: 'Hide', remove: 'Remove', star: 'Favorite', starOn: 'Favorited', more: 'More', less: 'Less', share: 'Share',
+  select: 'Select', seen: 'Seen', cancel: 'Cancel', eye: 'Show', refresh: 'Refresh' };
+function setIcon(b, name, label) {
+  b.classList.add('ib'); b.setAttribute('aria-label', label); b.dataset.label = label; b.removeAttribute('title');
+  b.innerHTML = svg(name) + '<span class="lbl"></span>';
+  b.lastChild.textContent = SHORT[name] || '';
   return b;
 }
+function iconBtn(name, label, fn, cls) { return setIcon(h('button', { class: cls || '', onclick: fn }), name, label); }
+// labelled main button with a leading icon
+function setLabelled(b, name, text) { b.innerHTML = svg(name, 18); b.append(text); }
+
+/* long-press (or right-click) an icon to see what it does; that press never triggers the action */
+const tip = (() => { const d = document.createElement('div'); d.id = 'tip'; d.setAttribute('role', 'tooltip'); document.body.append(d); return d; })();
+let tipTimer = null, tipFor = null, tipHide = null;
+function showTip(b) {
+  if (!S.tipSeen) { S.tipSeen = true; save(true); renderBanners(); } // first, so the layout is final before measuring
+  tip.textContent = b.dataset.label; tip.classList.add('on');
+  const r = b.getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
+  tipFor = b; clearTimeout(tipHide); tipHide = setTimeout(hideTip, 2200);
+}
+function hideTip() { tip.classList.remove('on'); }
+document.addEventListener('touchstart', e => {
+  const b = e.target.closest && e.target.closest('button.ib'); clearTimeout(tipTimer); tipFor = null;
+  if (b && b.dataset.label) tipTimer = setTimeout(() => showTip(b), 450);
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', () => clearTimeout(tipTimer), { passive: true, capture: true });
+document.addEventListener('touchend', () => clearTimeout(tipTimer), { capture: true });
+document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('button.ib'); if (b) { e.preventDefault(); showTip(b); } }, true);
+document.addEventListener('click', e => { if (tipFor && e.target.closest && e.target.closest('button.ib') === tipFor) { e.preventDefault(); e.stopImmediatePropagation(); tipFor = null; } }, true);
+document.addEventListener('scroll', hideTip, { passive: true });
+
 function toggleOpen(key) { openMore = openMore === key ? null : key; renderAll(); }
 
 /* ---------- installed versions ---------- */
@@ -802,9 +874,9 @@ function renderSel() {
   document.body.classList.toggle('selecting', selecting);
   $('selTxt').textContent = sel.size + ' selected';
   const watch = tab === 'watch';
-  $('selHide').textContent = watch ? '✕ Remove' : '✕ Hide';
+  setIcon($('selHide'), watch ? 'remove' : 'hide', watch ? 'Remove selected from Favorites' : 'Hide selected');
   const allFav = sel.size && [...sel.values()].every(v => S.pinned[v.it.id]);
-  $('selFav').textContent = allFav ? '★ Unfavorite' : '☆ Favorite';
+  setIcon($('selFav'), allFav ? 'starOn' : 'star', allFav ? 'Remove selected from Favorites' : 'Add selected to Favorites');
   $('selFav').disabled = $('selHide').disabled = !sel.size;
 }
 function bulk(kind) {
@@ -914,7 +986,7 @@ function renderFeed() {
   renderTopics();
   renderAdv();
   const onlyNew = S.settings.onlyNew, qv = $('q').value;
-  $('btnLookup').textContent = busy && !SR ? 'Looking up…' : 'Lookup' + (S.settings.topics.length < 2 ? ' #' + S.settings.topic : '');
+  setLabelled($('btnLookup'), 'refresh', busy && !SR ? 'Looking up…' : 'Lookup' + (S.settings.topics.length < 2 ? ' #' + S.settings.topic : ''));
   $('btnLookup').disabled = busy;
   $('qClr').classList.toggle('hide', !qv);
   const typed = qv.trim();
@@ -1087,7 +1159,7 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && (!mq || mq.matches));
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0f1115' : '#f4f6f9';
-  $('themeBtn').textContent = t === 'auto' ? 'Theme: Auto' : dark ? '☾ Dark' : '☀ Light';
+  setIcon($('themeBtn'), t === 'auto' ? 'auto' : dark ? 'moon' : 'sun', 'Theme: ' + (t === 'auto' ? 'automatic (follows your phone)' : dark ? 'dark' : 'light') + ' — tap to change');
 }
 if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));
 async function fetchTopicPage(topic, page) {
@@ -1154,7 +1226,7 @@ function watchItems() {
   return [...map.values()].sort(byPushed);
 }
 function renderWatch() {
-  $('btnWatch').textContent = busy ? 'Checking…' : 'Check for updates';
+  setLabelled($('btnWatch'), 'refresh', busy ? 'Checking…' : 'Check for updates');
   $('btnWatch').disabled = busy;
   const list = $('watchList'); list.replaceChildren();
   if (watchErr) list.append(h('div', { class: 'banner err' }, watchErr));
@@ -1309,7 +1381,7 @@ function group(id, title, open, ...kids) {
 }
 function toggle(label, key, hint) {
   return h('div', null, h('label', { class: 'tog' }, h('span', null, label),
-    h('input', { type: 'checkbox', checked: !!S.settings[key], onchange: e => { S.settings[key] = e.target.checked; save(); if (key === 'sync') { renderSyncStatus(); if (e.target.checked) syncNow(); } else if (key === 'compact') document.body.classList.toggle('compact', e.target.checked); else if (key === 'allChip' && !e.target.checked && S.settings.topic === ALL) { S.settings.topic = S.settings.topics[0]; save(); } else if (key !== 'exportToken') reapply(); } })),
+    h('input', { type: 'checkbox', checked: !!S.settings[key], onchange: e => { S.settings[key] = e.target.checked; save(); if (key === 'sync') { renderSyncStatus(); if (e.target.checked) syncNow(); } else if (key === 'compact') document.body.classList.toggle('compact', e.target.checked); else if (key === 'iconLabels') document.body.classList.toggle('labels', e.target.checked); else if (key === 'allChip' && !e.target.checked && S.settings.topic === ALL) { S.settings.topic = S.settings.topics[0]; save(); } else if (key !== 'exportToken') reapply(); } })),
     hint ? h('div', { class: 'hint', style: 'margin-top:-4px;margin-bottom:6px' }, hint) : null);
 }
 function reapply() { if (tab !== 'settings') renderAll(); }
@@ -1342,6 +1414,7 @@ function renderSettings() {
     toggle('Show all topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
     toggle('"All topics" feed', 'allChip', 'Adds an All topics chip that merges every topic into one list. Lookup there checks each topic in turn.'),
     toggle('Compact cards', 'compact', 'Hides descriptions so more repos fit on screen.'),
+    toggle('Show icon labels', 'iconLabels', 'Adds a small word under every icon. Without it, press and hold any icon to see what it does.'),
     toggle('Swipe actions on cards', 'swipe', 'Swipe a card left to hide it (or remove it in Favorites), right to favorite it. Long-press always starts selecting several.'),
     toggle('Auto lookup when opened', 'autoLookup', 'Runs Lookup on open if the last one was over 30 minutes ago.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'Results per page'),
@@ -1364,10 +1437,10 @@ function renderSettings() {
     onchange: e => { s.token = e.target.value.trim(); tokenBad = false; syncFails = 0; ETAG.clear(); save(); renderBanners(); renderSyncStatus(); if (syncOn()) syncNow(); } });
   root.append(group('grp-sync', 'Sync & token', og('grp-sync'),
     h('div', { class: 'hint', style: 'margin-bottom:10px' }, 'Keeps favorites, installed versions, hidden repos and authors, muted words, topics and filters the same on every device, using a private Gist on your GitHub account. Paste the same token on each device once; after that it syncs by itself. Theme stays per device.'),
-    h('div', { class: 'field' }, h('label', { class: 'l' }, 'GitHub token'), tok,
+    h('div', { class: 'field' }, h('label', { class: 'l' }, 'GitHub token'),
+      h('div', { class: 'inp' }, tok, iconBtn('eye', 'Show or hide the token', () => { tok.type = tok.type === 'password' ? 'text' : 'password'; }, 'clr')),
       h('div', { class: 'hint' }, 'Create one at GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic), with only the "gist" scope ticked. It also raises search limits. Stored only in this browser and sent only to api.github.com — never put in the Gist.')),
-    h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => { tok.type = tok.type === 'password' ? 'text' : 'password'; } }, 'Show/hide'),
-      h('button', { class: 'sm danger', onclick: () => { s.token = ''; tokenBad = false; ETAG.clear(); save(); renderBanners(); renderSettings(); } }, 'Clear token')),
+    h('div', { class: 'row' }, h('button', { class: 'sm danger', onclick: () => { s.token = ''; tokenBad = false; ETAG.clear(); save(); renderBanners(); renderSettings(); } }, 'Clear token')),
     toggle('Sync across devices', 'sync'),
     h('div', { class: 'hint', id: 'syncLine' }),
     h('div', { class: 'hint', id: 'rateLine' }),
@@ -1393,12 +1466,20 @@ function renderSettings() {
       h('button', { class: 'sm danger', onclick: () => {
         if (confirm('Reset this device? Hidden list, pins and settings here will be deleted. Your synced Gist is not touched.')) { S = defaults(); prevView = viewKeys(S); save(true); renderAll(); } } }, 'Reset all'))));
 
+  const L = (n, t) => [h('span', { html: svg(n) }), h('span', null, t)];
+  root.append(group('grp-icons', 'Icons', og('grp-icons'),
+    h('div', { class: 'legend' }, L('hide', 'Hide this repo (Undo appears right after)'), L('star', 'Add to Favorites (filled: already a favorite)'),
+      L('more', 'Show more: full description, links, release notes, more actions'), L('remove', 'Remove from Favorites'),
+      L('share', 'Share or copy the link'), L('select', 'Select several repos'), L('seen', 'Mark all as seen (clears NEW / UPDATED)'),
+      L('refresh', 'Look up / check for updates'), L('auto', 'Theme: automatic, dark or light'), L('eye', 'Show or hide your token')),
+    h('div', { class: 'hint', style: 'margin-top:10px' }, 'Press and hold any icon to see its name.')));
+
   root.append(h('div', { class: 'hint', style: 'margin-top:6px' },
     'Storage: ' + (storageOK ? 'working' : 'NOT available') + ' · ' + Object.keys(S.hidden).length + ' hidden · ' + Object.keys(S.pinned).length + ' favorites · ' + Object.keys(S.installed).length + ' installed · ' + Object.keys(S.seen).length + ' seen'));
 }
 function exportJSON() {
   const o = JSON.parse(JSON.stringify(S));
-  delete o.cache; delete o.etags; delete o.gistId; delete o.lastSync; o.watch = { items: [], badges: {}, at: o.watch.at };
+  delete o.cache; delete o.etags; delete o.tipSeen; delete o.gistId; delete o.lastSync; o.watch = { items: [], badges: {}, at: o.watch.at };
   if (!S.settings.exportToken) o.settings.token = '';
   o.exported = new Date().toISOString(); o.app = 'ksu-watch ' + VERSION;
   return JSON.stringify(o, null, 1);
@@ -1433,7 +1514,9 @@ function renderFavTab() {
   $('tabFav').replaceChildren('Favorites', ids.length ? h('span', { class: 'cnt' }, String(ids.length)) : '');
 }
 function renderAll(fromSync) {
+  hideTip();
   document.body.classList.toggle('compact', !!S.settings.compact);
+  document.body.classList.toggle('labels', !!S.settings.iconLabels);
   renderFavTab();
   if (fromSync === true && tab === 'settings' && $('settingsBody').contains(document.activeElement)) { renderBanners(); return; }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
@@ -1476,6 +1559,10 @@ $('favRel').onchange = e => { S.settings.releases = e.target.checked; save(); re
 $('favLookup').onchange = e => { S.settings.favWithLookup = e.target.checked; save(); };
 $('btnAdd').onclick = addRepo;
 $('addUrl').addEventListener('keydown', e => { if (e.key === 'Enter') addRepo(); });
+$('q').previousElementSibling.innerHTML = svg('search', 18);
+setIcon($('btnSeen'), 'seen', 'Mark all as seen'); setIcon($('btnWSeen'), 'seen', 'Mark all as seen');
+setIcon($('selX'), 'cancel', 'Cancel selection');
+setIcon($('qClr'), 'remove', 'Clear search'); setIcon($('addClr'), 'remove', 'Clear');
 applyTheme();
 prevView = viewKeys(S);
 renderAll();

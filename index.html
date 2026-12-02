@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.5.0</title>
+<title>KSU Watch 1.6.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -24,15 +24,15 @@ textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px 0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 h1{font-size:18px;margin:0}
-.rate{font-size:11px;color:var(--dim);text-align:right}
+.rate{font-size:11px;color:var(--dim);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav{display:flex;margin-top:8px}
 nav button{flex:1;border:0;border-radius:0;background:none;border-bottom:2px solid transparent;color:var(--dim);padding:10px 4px}
 nav button.on{color:var(--tx);border-bottom-color:var(--acc)}
-main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:90px}
+main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.chip{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
+.chip{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px;flex:none}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .status{font-size:13px;color:var(--dim);margin:10px 0}
 .banner{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--upd);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
@@ -40,7 +40,6 @@ main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:90px}
 .banner .row{margin-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 170px}
 .card.pinned{border-left:3px solid var(--acc)}
-.card .name{padding-right:0}
 body.selecting .card .name{padding-right:32px}
 body.selecting .card{-webkit-user-select:none;user-select:none}
 .name{font-weight:600;word-break:break-word;font-size:16px}
@@ -64,37 +63,39 @@ details[open] summary::after{content:"▴"}
 .field{margin-bottom:12px}
 .field label.l{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
 .hint{font-size:12px;color:var(--dim);margin-top:4px}
-.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;min-height:42px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;min-height:44px;cursor:pointer}
 .tog input{width:22px;height:22px;flex:none}
-.tag{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 10px;margin:0 6px 6px 0;font-size:14px}
-.tag button{min-height:28px;padding:2px 8px;border-radius:999px}
+.tag{display:inline-flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:0 0 0 12px;margin:0 6px 6px 0;font-size:14px}
+.tag button{min-height:44px;min-width:44px;padding:2px 8px;border-radius:999px;border:0;background:none;color:var(--dim)}
 .li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .li:last-child{border-bottom:0}
 .li .grow{word-break:break-word}
 .sec{font-size:13px;color:var(--dim);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.04em}
-#undo{position:fixed;left:12px;right:12px;bottom:12px;max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;z-index:9;box-shadow:0 4px 20px var(--shadow)}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:8px 8px 8px 14px;display:none;align-items:center;gap:10px;z-index:9;box-shadow:0 4px 20px var(--shadow)}
 #undo.on{display:flex}
+#undo.toast #undoBtn{display:none}
+#undo{padding-top:max(8px,0px)}
 .foot{text-align:center;font-size:12px;color:var(--dim);margin-top:24px}
 .inp{position:relative;flex:1;min-width:0}
 .inp input{padding-right:44px}
-.clr{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-height:36px;padding:4px 12px;border:0;background:none;color:var(--dim);font-size:16px}
-select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:42px}
-#themeBtn{min-height:40px;padding:4px 10px;font-size:13px}
+.clr{position:absolute;right:0;top:50%;transform:translateY(-50%);min-height:44px;min-width:44px;padding:4px 12px;border:0;background:none;color:var(--dim);font-size:16px}
+select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px}
+#themeBtn{min-height:44px;padding:4px 12px;font-size:13px;flex:none}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.topics button{min-height:30px;padding:2px 10px;font-size:12px;border-radius:999px;color:var(--acc)}
+.topics button{min-height:44px;padding:2px 12px;font-size:13px;border-radius:999px;color:var(--acc)}
 .sbar{display:flex;gap:8px;align-items:center;margin-top:8px}
-.badge.b-hid{background:var(--dim)}
-:root[data-theme=light] .b-rel{background:#b392f0}
+:root[data-theme=light] .b-rel{background:#c9a8f5}
+:root[data-theme=light] .b-new{background:#5fcf7f}
+:root[data-theme=light] .b-upd{background:#f2c94c}
 :root[data-theme=light] .b-arc{background:#aab2bf}
 details.adv{margin:8px 0 0}
-details.adv summary{padding:11px 14px;font-weight:500;font-size:14px}
+details.adv summary{padding:12px 14px;font-weight:500;font-size:14px;min-height:44px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid2 select,.grid2 input{width:100%}
-.tog input+span{margin-left:8px}
-label.tog{justify-content:flex-start}
-.ttag{color:var(--dim);opacity:.8;font-size:12px}
+.grid2 select,.grid2 input:not([type=checkbox]){width:100%}
+.grid2>*{min-width:0}
+.ttag{color:var(--dim);font-size:12px}
 details.notes{margin-top:6px;font-size:13px;background:none;border:0;border-radius:0}
-details.notes summary{padding:6px 0;font-weight:400;color:var(--rel);min-height:32px}
+details.notes summary{padding:12px 0;font-weight:400;color:var(--rel);min-height:44px}
 details.notes summary::after{content:""}
 details.notes div{white-space:pre-wrap;color:var(--desc);word-break:break-word;max-height:260px;overflow:auto;border-left:2px solid var(--line);padding-left:8px}
 body.compact .desc{display:none}
@@ -109,18 +110,19 @@ body.selecting .card .cb{display:block}
 body.selecting .card .acts{display:none}
 .dl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--rel);color:var(--rel);font-weight:600;font-size:14px;text-decoration:none}
 .inst{font-size:13px;margin-top:6px;color:var(--dim)}
-.b-ua{background:var(--rel)}
+.b-ua{background:var(--acc);color:var(--onacc)}
 .xp{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
-.xp .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:10px}
+.xp .links{display:flex;flex-wrap:wrap;gap:0 6px;font-size:14px;margin-bottom:6px}
+.xp .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+.xp .links a:first-child{padding-left:0}
 .xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
 .qchips{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
-.qchips .chip{min-height:36px;font-size:13px;padding:4px 12px}
-.srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qchips .chip{font-size:13px;padding:4px 12px}
+.srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .srow .status{margin:0;flex:1;min-width:60%}
-.srow{margin:10px 0}
-#selbar{position:fixed;left:12px;right:12px;bottom:12px;max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r);padding:8px;display:none;align-items:center;gap:8px;z-index:10;box-shadow:0 4px 20px var(--shadow)}
+#selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r);padding:8px;display:none;align-items:center;gap:8px;z-index:10;box-shadow:0 4px 20px var(--shadow)}
 body.selecting #selbar{display:flex}
-body.selecting #undo{bottom:76px}
+body.selecting #undo{bottom:calc(76px + env(safe-area-inset-bottom))}
 .swipe-l{box-shadow:inset -4px 0 0 var(--bad)}
 .swipe-r{box-shadow:inset 4px 0 0 var(--upd)}
 nav button{white-space:nowrap}
@@ -130,7 +132,7 @@ nav button{white-space:nowrap}
 </head>
 <body>
 <header>
-  <div class="top"><h1>KSU Watch</h1><div class="row" style="flex-wrap:nowrap"><div class="rate" id="rate"></div><span class="rate" id="syncSt"></span><button id="themeBtn" aria-label="Theme"></button></div></div>
+  <div class="top"><h1>KSU Watch</h1><div class="row" style="flex-wrap:nowrap;min-width:0;justify-content:flex-end;flex:1"><div class="rate" id="rate"></div><span class="rate" id="syncSt"></span><button id="themeBtn" aria-label="Theme"></button></div></div>
   <nav id="tabs">
     <button data-t="feed" class="on">Feed</button>
     <button data-t="watch" id="tabFav">Favorites</button>
@@ -165,9 +167,9 @@ nav button{white-space:nowrap}
       <button class="pri grow" id="btnWatch">Check for updates</button>
       <select id="favView" aria-label="Show"><option value="all">All</option><option value="fav">Favorites only</option><option value="stars">GitHub stars only</option><option value="upd">Updated only</option><option value="inst">Installed</option><option value="ua">Update available</option></select>
     </div>
-    <div class="row" style="margin-top:8px;gap:16px">
-      <label class="tog" style="padding:0;min-height:34px"><input type="checkbox" id="favRel"><span>Check releases</span></label>
-      <label class="tog" style="padding:0;min-height:34px"><input type="checkbox" id="favLookup"><span>Also check on Lookup</span></label>
+    <div class="grid2" style="margin-top:4px">
+      <label class="tog"><span>Check releases</span><input type="checkbox" id="favRel"></label>
+      <label class="tog"><span>Also check on Lookup</span><input type="checkbox" id="favLookup"></label>
     </div>
     <div class="sbar">
       <div class="inp"><input type="text" id="addUrl" placeholder="Add repo: owner/name or GitHub URL" autocomplete="off"><button class="clr hide" id="addClr" aria-label="Clear">✕</button></div>
@@ -178,14 +180,14 @@ nav button{white-space:nowrap}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.5.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.6.0 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -261,7 +263,7 @@ function changed() { S.changes++; save(); renderBanners(); }
 function slim(r) {
   return { id: r.id, n: r.full_name, o: r.owner ? r.owner.login : '', oid: r.owner ? r.owner.id : 0,
     d: r.description || '', s: r.stargazers_count || 0, l: r.language || '', p: r.pushed_at || r.updated_at || '',
-    a: !!r.archived, f: !!r.fork, u: r.html_url || ('https://github.com/' + r.full_name), t: r.topics || [],
+    up: r.updated_at || '', a: !!r.archived, f: !!r.fork, u: r.html_url || ('https://github.com/' + r.full_name), t: r.topics || [],
     c: r.created_at || '', hp: r.homepage || '', is: r.open_issues_count || 0, lic: r.license && r.license.spdx_id && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : '' };
 }
 function byPushed(a, b) { return (b.p || '').localeCompare(a.p || ''); }
@@ -318,17 +320,23 @@ function muteRe(w) {
   return muteCache[w] || (muteCache[w] = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 }
 // compare items against a snapshot; returns badges {id:'new'|'upd'} and updates snapshot in place
-function diffSnapshot(items, snap, first, now) {
+function diffSnapshot(items, snap, first, now, since) {
   const badges = {};
   for (const it of items) {
     const prev = snap[it.id];
     if (!first) {
-      if (!prev) badges[it.id] = 'new';
+      if (!prev) { if (!since || [it.p, it.up, it.c].some(x => x && x > since)) badges[it.id] = 'new'; }
       else if (it.p && prev.p && it.p > prev.p) badges[it.id] = 'upd';
     }
     snap[it.id] = { p: it.p, ls: now };
   }
   return badges;
+}
+// keep release info for repos you care about; drop stale entries for repos that left every list
+function pruneRel(now) {
+  const keep = new Set([...Object.keys(S.pinned), ...Object.keys(S.installed), ...S.watch.items.map(i => String(i.id))]);
+  for (const t in S.cache) for (const it of S.cache[t].items) keep.add(String(it.id));
+  for (const id in S.rel) if (!keep.has(id) && now - (S.rel[id].ck || 0) > 30 * 864e5) delete S.rel[id];
 }
 function pruneSeen(snap, now) {
   for (const id in snap) if (snap[id].ls && now - snap[id].ls > SEEN_TTL) delete snap[id];
@@ -367,15 +375,18 @@ function hhmm(ts) { const d = new Date(ts); return String(d.getHours()).padStart
 /* ---------- network ---------- */
 const rate = {};
 const ETAG = new Map(); // session cache: unchanged results come back as 304 and do not use rate limit
-class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+class ApiError extends Error { constructor(msg, status, kind) { super(msg); this.status = status; this.kind = kind || ''; } }
+let tokenBad = false; // token rejected: public calls fall back to no token until it is changed
 async function gh(path, opt) {
   opt = opt || {};
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT);
   const headers = { 'Accept': 'application/vnd.github+json' };
-  if (S.settings.token) headers['Authorization'] = 'Bearer ' + S.settings.token;
+  const useTok = !!S.settings.token && !opt.noAuth && (!tokenBad || opt.auth);
+  if (useTok) headers['Authorization'] = 'Bearer ' + S.settings.token;
   const get = !opt.method || opt.method === 'GET';
-  const memo = get ? ETAG.get(path) : null;
+  const mkey = (useTok ? 'a' : 'p') + path;
+  const memo = get ? ETAG.get(mkey) : null;
   const et = memo ? memo.e : get && opt.etag ? opt.etag : '';
   if (et) headers['If-None-Match'] = et;
   if (opt.body) headers['Content-Type'] = 'application/json';
@@ -383,7 +394,8 @@ async function gh(path, opt) {
   try { res = await fetch(API + path, { method: opt.method || 'GET', headers, signal: ctl.signal, cache: 'no-store',
     body: opt.body ? JSON.stringify(opt.body) : undefined }); }
   catch (e) {
-    throw new ApiError(e.name === 'AbortError' ? 'Request timed out. Check your connection.' : 'Network error — offline or blocked.', 0);
+    if (e.name === 'AbortError') throw new ApiError('GitHub did not answer in time. Check your connection and try again.', 0, 'timeout');
+    throw new ApiError(navigator.onLine === false ? 'You are offline. Showing saved results.' : 'Could not reach GitHub (network error).', 0, 'offline');
   } finally { clearTimeout(timer); }
   const rs = res.headers.get('x-ratelimit-resource');
   if (rs) rate[rs] = { rem: +res.headers.get('x-ratelimit-remaining'), lim: +res.headers.get('x-ratelimit-limit'),
@@ -397,27 +409,32 @@ async function gh(path, opt) {
     const data = await res.json();
     const tag = res.headers.get('etag');
     if (get && tag) {
-      ETAG.set(path, { e: tag, d: data });
+      ETAG.set(mkey, { e: tag, d: data });
       if (ETAG.size > 60) ETAG.delete(ETAG.keys().next().value);
       if (opt.onEtag) opt.onEtag(tag);
     }
     return data;
   }
   const r = rs && rate[rs];
-  if ((res.status === 403 || res.status === 429) && (!r || r.rem === 0 || res.headers.get('retry-after')))
-    throw new ApiError('GitHub rate limit reached' + (r ? ', resets at ' + hhmm(r.reset) : '') + '. Try later, or add a token in Settings.', res.status);
-  if (res.status === 401) throw new ApiError('Token rejected by GitHub. Fix or clear it in Settings → Sync & token.', 401);
+  if ((res.status === 403 || res.status === 429) && (!r || r.rem === 0 || res.headers.get('retry-after'))) {
+    const e = new ApiError('GitHub limit reached' + (r && r.reset ? ' — resets at ' + hhmm(r.reset) : '') + '.' + (S.settings.token && !tokenBad ? '' : ' A token in Settings → Sync & token raises the limit.'), res.status, 'rate');
+    e.reset = r && r.reset; throw e;
+  }
+  if (res.status === 401) {
+    if (useTok && !opt.auth) { tokenBad = true; renderBanners(); return gh(path, Object.assign({}, opt, { noAuth: true })); }
+    throw new ApiError('GitHub rejected the token (expired or deleted). Paste a new one in Settings → Sync & token.', 401, 'auth');
+  }
   if (res.status === 404) throw new ApiError('Not found.', 404);
   if (res.status === 422) throw new ApiError('GitHub rejected the query (check the topic name).', 422);
   throw new ApiError('GitHub error ' + res.status + '.', res.status);
 }
 function relFrom(list, p, et) {
   const r = Array.isArray(list) ? list[0] : null;
-  if (!r) return { tag: '', none: true, p, et };
+  if (!r) return { tag: '', none: true, p, et, ck: Date.now() };
   const zip = (r.assets || []).find(a => /\.zip$/i.test(a.name));
   return { tag: r.tag_name || r.name || '', date: r.published_at || r.created_at, pre: !!r.prerelease,
     url: r.html_url, zip: zip ? zip.browser_download_url : '', zipName: zip ? zip.name : '', p,
-    notes: cleanNotes(r.body), et };
+    notes: cleanNotes(r.body), et, ck: Date.now() };
 }
 function cleanNotes(b) {
   if (!b) return '';
@@ -430,8 +447,8 @@ async function fetchRelease(item) {
   let et = '';
   try { const list = await gh(path, { etag: old && old.et, onEtag: e => { et = e; } }); return relFrom(list, item.p, et); }
   catch (e) {
-    if (e.status === 304 && old) return Object.assign({}, old, { p: item.p });
-    if (e.status === 404) return { tag: '', none: true, p: item.p };
+    if (e.status === 304 && old) return Object.assign({}, old, { p: item.p, ck: Date.now() });
+    if (e.status === 404) return { tag: '', none: true, p: item.p, ck: Date.now() };
     throw e;
   }
 }
@@ -517,55 +534,69 @@ function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(() =
 async function findGist() {
   if (S.gistId) return S.gistId;
   for (let p = 1; p <= 3; p++) {
-    const list = await gh('/gists?per_page=100&page=' + p);
+    const list = await gh('/gists?per_page=100&page=' + p, { auth: true });
     const g = list.find(g => g.files && g.files[SYNC_FILE]);
     if (g) { S.gistId = g.id; return g.id; }
     if (list.length < 100) break;
   }
   return '';
 }
+// returns {data, at}; data null when the file is missing, {corrupt:true} when unreadable
 async function readGist(id) {
-  const g = await gh('/gists/' + id);
+  const g = await gh('/gists/' + id, { auth: true });
   const f = g.files && g.files[SYNC_FILE];
-  if (!f) return null;
+  if (!f) return { data: null, at: g.updated_at };
   let txt = f.content;
   if (f.truncated && f.raw_url) txt = await (await fetch(f.raw_url, { cache: 'no-store' })).text();
-  return JSON.parse(txt);
+  try { const d = JSON.parse(txt); return { data: d && d.maps ? d : { corrupt: true }, at: g.updated_at }; }
+  catch (e) { return { data: { corrupt: true }, at: g.updated_at }; }
 }
+function remoteView(r) { return canon({ maps: r.maps, set: r.set, mt: r.mt, seen: r.seen, wseen: r.wseen, lastLookup: r.lastLookup }); }
 async function syncNow() {
   if (!syncOn()) return;
   if (syncing) { scheduleSync(2000); return; }
   clearTimeout(syncTimer); syncTimer = null;
   syncing = true; syncErr = false; syncMsg = 'syncing…'; renderSyncStatus();
+  let note = '';
   try {
-    let id = await findGist(), remote = null;
+    let id = await findGist(), rd = { data: null };
     if (id) {
-      try { remote = await readGist(id); }
-      catch (e) { if (e.status === 404) { S.gistId = ''; id = await findGist(); if (id) remote = await readGist(id); } else throw e; }
+      try { rd = await readGist(id); }
+      catch (e) { if (e.status === 404) { S.gistId = ''; id = await findGist(); if (id) rd = await readGist(id); } else throw e; }
     }
+    let remote = rd.data;
+    if (remote && remote.corrupt) { note = ' (the synced copy was unreadable and was replaced)'; remote = null; }
     const local = payload(S), before = canon(local);
-    const merged = remote && remote.maps ? mergeSync(local, remote) : local;
-    const after = canon(merged);
-    applyingSync = true;
-    if (after !== before) applyPayload(merged);
-    if (!remote || canon({ maps: remote.maps, set: remote.set, mt: remote.mt, seen: remote.seen, wseen: remote.wseen, lastLookup: remote.lastLookup }) !== after) {
-      const content = JSON.stringify(Object.assign({ app: 'ksu-watch', ver: VERSION, saved: new Date().toISOString() }, merged));
+    let merged = remote ? mergeSync(local, remote) : local;
+    // apply synchronously so no edit can slip in between merge and apply
+    applyingSync = true; if (canon(merged) !== before) applyPayload(merged); applyingSync = false;
+    if (!remote || remoteView(remote) !== canon(merged)) {
+      // another device may have written while we merged: re-read (a cheap 304 when nothing changed) and fold it in
+      if (id) {
+        const again = await readGist(id);
+        if (again.at !== rd.at && again.data && !again.data.corrupt) {
+          merged = mergeSync(payload(S), again.data);
+          applyingSync = true; applyPayload(merged); applyingSync = false;
+        }
+      }
+      const content = JSON.stringify(Object.assign({ app: 'ksu-watch', ver: VERSION, saved: new Date().toISOString() }, payload(S)));
       const files = { [SYNC_FILE]: { content } };
-      if (id) await gh('/gists/' + id, { method: 'PATCH', body: { files } });
-      else { const g = await gh('/gists', { method: 'POST', body: { description: 'KSU Watch sync data', public: false, files } }); S.gistId = g.id; }
+      if (id) await gh('/gists/' + id, { method: 'PATCH', body: { files }, auth: true });
+      else { const g = await gh('/gists', { method: 'POST', body: { description: 'KSU Watch sync data', public: false, files }, auth: true }); S.gistId = g.id; }
     }
-    S.lastSync = Date.now(); syncMsg = 'synced';
-    save(true);
-    applyingSync = false;
-    if (after !== before) renderAll(true);
-    syncFails = 0;
+    S.lastSync = Date.now(); syncMsg = 'synced' + note; syncFails = 0;
+    applyingSync = true; save(true); applyingSync = false;
+    if (canon(payload(S)) !== before) renderAll(true);
   } catch (e) {
     applyingSync = false; syncErr = true;
-    syncMsg = e.status === 401 ? 'Sync failed: GitHub rejected the token (expired or deleted). Paste a new one.'
+    if (e.kind === 'auth') { tokenBad = true; renderBanners(); }
+    syncMsg = e.kind === 'auth' ? 'Sync paused: GitHub rejected the token (expired or deleted). Paste a new one.'
+      : e.kind === 'rate' ? 'Sync paused: GitHub limit reached. It will retry' + (e.reset ? ' after ' + hhmm(e.reset) : ' later') + '.'
       : e.status === 404 || e.status === 403 ? 'Sync failed: the token needs the "gist" permission.'
-      : e.status === 0 ? 'Sync paused: offline. It will retry when you are back online.' : 'Sync failed: ' + e.message;
+      : e.kind === 'offline' ? 'Sync paused: offline. It will retry when you are back online.' : 'Sync failed: ' + e.message;
     // retry later for temporary problems, never in a tight loop
-    if (e.status !== 401 && e.status !== 403 && e.status !== 404 && syncFails < 3) scheduleSync(30000 * Math.pow(2, syncFails++));
+    if (e.kind === 'rate') scheduleSync(Math.max(60e3, (e.reset || 0) - Date.now() + 5e3));
+    else if (e.kind !== 'auth' && e.status !== 403 && e.status !== 404 && syncFails < 3) scheduleSync(30000 * Math.pow(2, syncFails++));
   }
   syncing = false; renderSyncStatus();
 }
@@ -583,24 +614,30 @@ function renderSyncStatus() {
 
 /* ---------- DOM helpers ---------- */
 const $ = id => document.getElementById(id);
+// only http(s) links are ever rendered
+function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   if (props) for (const k in props) {
     const v = props[k];
     if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
+    if (k === 'href') { const u = tag === 'a' && /^blob:/.test(v) ? v : safeUrl(v); if (u) el.setAttribute('href', u); }
+    else if (k === 'class') el.className = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'text') el.textContent = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
+  if (el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
   for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
 let undoTimer = null;
+function showToast(text) { showUndo(text, null); }
 function showUndo(text, fn) {
   $('undoTxt').textContent = text;
   $('undo').classList.add('on');
-  $('undoBtn').onclick = () => { fn(); hideUndo(); };
+  $('undo').classList.toggle('toast', !fn);
+  $('undoBtn').onclick = () => { if (fn) fn(); hideUndo(); };
   clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 5000);
 }
 function hideUndo() { $('undo').classList.remove('on'); }
@@ -613,16 +650,21 @@ function renderRate() {
   const parts = [];
   if (rate.search) parts.push('search ' + rate.search.rem + '/' + rate.search.lim);
   if (rate.core) parts.push('api ' + rate.core.rem + '/' + rate.core.lim);
-  const low = Object.values(rate).find(r => r.rem === 0);
-  $('rate').textContent = parts.join(' · ') + (low ? ' · resets ' + hhmm(low.reset) : '');
+  const low = Object.entries(rate).filter(([, r]) => r.lim && r.rem <= Math.max(2, r.lim * 0.2));
+  $('rate').textContent = low.map(([k, r]) => (k === 'search' ? 'searches' : 'API calls') + ' left: ' + r.rem + (r.rem === 0 ? ' (resets ' + hhmm(r.reset) + ')' : '')).join(' · ');
+  const el = $('rateLine');
+  if (el) el.textContent = parts.length ? 'GitHub limits left — ' + parts.join(' · ') : '';
 }
+function openGroup(id) { tab = 'settings'; openGroups.add(id); renderAll(); const d = $(id); if (d) { d.open = true; d.scrollIntoView(); } }
 function renderBanners() {
   const b = $('banners'); b.replaceChildren();
   if (!storageOK) b.append(h('div', { class: 'banner err' }, 'This browser is not allowing storage for this page, so hidden modules will not be remembered. Try another browser, or open the file from a different folder.'));
-  if (freshStart && storageOK) b.append(h('div', { class: 'banner' }, 'No saved data found. If you used KSU Watch before (e.g. an older version file), import your backup.',
-    h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => { tab = 'settings'; renderAll(); const d = $('grp-backup'); if (d) { d.open = true; d.scrollIntoView(); } } }, 'Import backup'),
+  if (freshStart && storageOK) b.append(h('div', { class: 'banner' }, 'Welcome! If you use KSU Watch on another device, paste your token in Settings → Sync & token to bring your lists here, or import a backup.',
+    h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => openGroup('grp-sync') }, 'Set up sync'), h('button', { class: 'sm', onclick: () => openGroup('grp-backup') }, 'Import backup'),
       h('button', { class: 'sm', onclick: () => { freshStart = false; renderBanners(); } }, 'Dismiss'))));
-  if (S.changes >= BACKUP_NAG) b.append(h('div', { class: 'banner' }, S.changes + ' changes since your last backup.',
+  if (tokenBad) b.append(h('div', { class: 'banner err' }, 'GitHub rejected your token (expired or deleted). Browsing still works with public access, but sync is paused.',
+    h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => openGroup('grp-sync') }, 'Fix token'))));
+  if (S.changes >= BACKUP_NAG && !syncOn()) b.append(h('div', { class: 'banner' }, S.changes + ' changes since your last backup.',
     h('div', { class: 'row' }, h('button', { class: 'sm', onclick: doExport }, 'Back up now'))));
 }
 function badgeEl(kind) {
@@ -654,7 +696,7 @@ function card(it, ctx) {
     h('span', { class: 'cb', 'aria-hidden': 'true' }),
     h('div', { class: 'name' }, h('a', { href: it.u, target: '_blank', rel: 'noopener' }, h('span', { class: 'own' }, own + '/'), nm),
       ins && ins.ua ? h('span', { class: 'badge b-ua' }, 'UPDATE AVAILABLE') : null,
-      kinds.map(badgeEl), ctx.name === 'search' && pinned ? h('span', { class: 'badge b-new' }, '★') : null,
+      kinds.map(badgeEl), ctx.name === 'search' && pinned ? h('span', { class: 'badge b-arc' }, 'FAVORITE') : null,
       it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
     it.d ? h('div', { class: 'desc' }, it.d) : null,
     h('div', { class: 'meta' }, h('span', null, '★ ' + fmtNum(it.s)), it.l ? h('span', null, it.l) : null,
@@ -813,11 +855,16 @@ function wireCards(list) {
 
 /* ---------- mark seen ---------- */
 function markFeedSeen() {
-  const topics = isAll() ? S.settings.topics : [S.settings.topic];
-  for (const t of topics) if (S.cache[t]) S.cache[t].badges = {};
-  save(true); renderFeed(); showUndo('Badges cleared', () => {});
+  const topics = (isAll() ? S.settings.topics : [S.settings.topic]).filter(t => S.cache[t]);
+  const old = topics.map(t => [t, S.cache[t].badges]);
+  for (const t of topics) S.cache[t].badges = {};
+  save(true); renderFeed();
+  showUndo('Marked all as seen', () => { for (const [t, b] of old) if (S.cache[t]) S.cache[t].badges = b; save(true); renderFeed(); });
 }
-function markWatchSeen() { S.watch.badges = {}; save(true); renderAll(); showUndo('Badges cleared', () => {}); }
+function markWatchSeen() {
+  const old = S.watch.badges; S.watch.badges = {}; save(true); renderAll();
+  showUndo('Marked all as seen', () => { S.watch.badges = old; save(true); renderAll(); });
+}
 
 /* ---------- feed ---------- */
 const ALL = '__all';
@@ -865,17 +912,17 @@ function renderFeed() {
   if (SR) return renderSearch(list);
   const c = topicCache();
   if (!c) {
-    $('feedStatus').textContent = '';
+    $('feedStatus').textContent = busy ? 'Looking up…' : '';
     list.append(h('div', { class: 'empty' }, (isAll() ? 'Tap Lookup to load the latest repos for all your topics.' : 'Tap Lookup to load the latest #' + S.settings.topic + ' repos.')));
     $('btnMore').classList.add('hide');
     return;
   }
   const { shown: raw, filtered } = applyFilters(c.items, S, c.badges, qv, onlyNew);
   const shown = sortItems(raw, S.settings.sort);
-  const nb = c.items.filter(i => c.badges[i.id] && !isHidden(i, S) && !S.owners[i.oid]).length;
+  const nb = applyFilters(c.items, S, c.badges, '', true).shown.length;
   $('btnSeen').classList.toggle('hide', !nb || busy);
-  $('feedStatus').textContent = 'Showing ' + shown.length + ' · ' + filtered + ' filtered · ' + nb + ' new/updated · looked up ' + ago(new Date(c.at).toISOString()) +
-    (c.incomplete ? ' · GitHub returned partial results' : '');
+  $('feedStatus').textContent = (busy ? 'Looking up… · ' : '') + 'Showing ' + shown.length + ' · ' + filtered + ' filtered · ' + nb + ' new/updated · ' +
+    (feedErr ? 'saved results from ' : 'looked up ') + ago(new Date(c.at).toISOString()) + (c.incomplete ? ' · GitHub returned partial results' : '');
   if (c.firstRun) list.append(h('div', { class: 'banner' }, (c.all ? 'First lookup for these topics' : 'First lookup for this topic') + ': everything is recorded now, and NEW/UPDATED badges will start from your next lookup.'));
   if (!shown.length) list.append(h('div', { class: 'empty' },
     typed ? 'No loaded repos match “' + typed + '”. Tap “Search GitHub” to search beyond this list.'
@@ -926,8 +973,8 @@ function renderAdv() {
   const muteIn = h('input', { type: 'text', placeholder: 'word to mute', autocomplete: 'off',
     onkeydown: e => { if (e.key === 'Enter') addMute(); } });
   const addMute = () => { const w = muteIn.value.trim().toLowerCase(); if (w && !s.muted.includes(w)) { s.muted.push(w); changed(); } muteIn.value = ''; muteIn.blur(); after(); };
-  const chk = (label, key, invert) => h('label', { class: 'tog', style: 'padding:4px 0' },
-    h('input', { type: 'checkbox', checked: invert ? !s[key] : !!s[key], onchange: e => { s[key] = invert ? !e.target.checked : e.target.checked; after(); } }), h('span', null, label));
+  const chk = (label, key, invert) => h('label', { class: 'tog' }, h('span', null, label),
+    h('input', { type: 'checkbox', checked: invert ? !s[key] : !!s[key], onchange: e => { s[key] = invert ? !e.target.checked : e.target.checked; after(); } }));
   body.append(
     h('div', { class: 'grid2' },
       h('div', null, h('label', { class: 'l hint' }, 'Minimum stars'),
@@ -946,7 +993,7 @@ function renderAdv() {
       chk('Hide repos with no push for over a year (favorites kept)', 'autoDead')),
     h('div', { class: 'field', style: 'margin:8px 0 0' }, h('label', { class: 'l hint' }, 'Muted words'),
       s.muted.length ? h('div', null, s.muted.map(w => h('span', { class: 'tag' }, w,
-        h('button', { class: 'sm', onclick: () => { s.muted = s.muted.filter(x => x !== w); changed(); after(); } }, '✕')))) : null,
+        h('button', { 'aria-label': 'Unmute ' + w, onclick: () => { s.muted = s.muted.filter(x => x !== w); changed(); after(); } }, '✕')))) : null,
       h('div', { class: 'row' }, h('div', { class: 'grow' }, muteIn), h('button', { onclick: addMute }, 'Mute'))),
     h('div', { class: 'row', style: 'margin-top:10px' },
       h('button', { class: 'sm', onclick: () => { s.minStars = 0; s.within = 0; s.lang = ''; s.forks = false; s.hideArchived = true; s.autoDead = false; s.relOnly = false; after(); } }, 'Reset filters'),
@@ -1006,7 +1053,7 @@ function addTopic(t, sw) {
 async function shareLink(it) {
   openMore = null;
   try { if (navigator.share) { await navigator.share({ title: it.n, url: it.u }); renderAll(); return; } } catch (e) { if (e.name === 'AbortError') { renderAll(); return; } }
-  try { await navigator.clipboard.writeText(it.u); showUndo('Link copied', () => {}); }
+  try { await navigator.clipboard.writeText(it.u); showToast('Link copied'); }
   catch (e) { prompt('Copy link:', it.u); }
   renderAll();
 }
@@ -1029,16 +1076,16 @@ async function fetchTopicPage(topic, page) {
 async function lookup(more) {
   if (busy) return;
   if (!isAll()) return lookupTopic(S.settings.topic, more);
-  busy = true; feedErr = '';
+  busy = true; feedErr = ''; renderFeed();
   for (const t of S.settings.topics) {
     $('feedStatus').textContent = 'Looking up #' + t + '…';
-    busy = false; await lookupTopic(t, false, true); busy = true;
+    await lookupTopic(t, false, true);
     if (feedErr) break;
   }
   busy = false; renderFeed(); renderBanners();
 }
 async function lookupTopic(topic, more, quiet) {
-  if (busy) return;
+  if (busy && !quiet) return;
   busy = true; if (!quiet) { feedErr = ''; renderFeed(); }
   try {
     const prev = S.cache[topic];
@@ -1060,18 +1107,20 @@ async function lookupTopic(topic, more, quiet) {
     for (const it of items) { const hd = S.hidden[it.id]; if (hd && hd.until && it.p > hd.until) delete S.hidden[it.id]; }
     let badges;
     const firstRun = !S.lastLookup[topic];
+    const since = firstRun ? '' : new Date(more && prev && prev.since ? prev.since : S.lastLookup[topic]).toISOString();
     if (more && startBadges) {
-      const fresh = items.filter(i => !prev.items.some(p => p.id === i.id));
-      badges = Object.assign({}, startBadges, diffSnapshot(fresh, S.seen, firstRun, now));
+      const known = new Set(prev.items.map(p => p.id));
+      badges = Object.assign({}, startBadges, diffSnapshot(items.filter(i => !known.has(i.id)), S.seen, firstRun, now, since));
     } else {
-      badges = diffSnapshot(items, S.seen, firstRun, now);
-      S.lastLookup[topic] = now;
+      badges = diffSnapshot(items, S.seen, firstRun, now, since);
     }
-    pruneSeen(S.seen, now);
-    S.cache[topic] = { items, badges, at: now, page, total, incomplete, done, firstRun: more && prev ? prev.firstRun : firstRun };
+    const lookedFrom = more && prev ? prev.since : S.lastLookup[topic];
+    if (!more) S.lastLookup[topic] = now;
+    pruneSeen(S.seen, now); pruneRel(now);
+    S.cache[topic] = { items, badges, at: now, page, total, incomplete, done, since: lookedFrom || 0, firstRun: more && prev ? prev.firstRun : firstRun };
     save();
   } catch (e) { feedErr = (quiet ? '#' + topic + ': ' : '') + e.message; }
-  busy = false; if (!quiet) { renderFeed(); renderBanners(); }
+  if (!quiet) { busy = false; renderFeed(); renderBanners(); }
 }
 
 /* ---------- watching ---------- */
@@ -1137,7 +1186,7 @@ async function refreshWatch() {
     for (const it of items) {
       const prev = S.wseen[it.id];
       const b = [];
-      if (!first) { if (!prev) b.push('new'); else if (it.p > prev.p) b.push('upd'); }
+      if (!first && prev && it.p > prev.p) b.push('upd');
       if (b.length) badges[it.id] = b;
     }
     // 4) releases
@@ -1157,8 +1206,9 @@ async function refreshWatch() {
     }
     for (const it of items) S.wseen[it.id] = { p: it.p };
     S.watch.badges = badges; S.watch.at = now;
+    pruneRel(now);
     save();
-  } catch (e) { watchErr = e.message; watchNote = ''; save(); }
+  } catch (e) { watchErr = e.message + (S.watch.at ? ' Showing results from your last check.' : ''); watchNote = ''; save(); }
   busy = false; renderWatch(); renderFavTab();
 }
 async function addRepo() {
@@ -1252,7 +1302,7 @@ function renderSettings() {
   const topicErr = h('div', { class: 'hint' });
   root.append(group('grp-topics', 'Topics', og('grp-topics'),
     h('div', null, s.topics.map(t => h('span', { class: 'tag' }, '#' + t,
-      s.topics.length > 1 ? h('button', { class: 'sm', 'aria-label': 'remove', onclick: () => {
+      s.topics.length > 1 ? h('button', { 'aria-label': 'Remove topic ' + t, onclick: () => {
         s.topics = s.topics.filter(x => x !== t); delete S.cache[t];
         if (s.topic === t) s.topic = s.topics[0]; if (s.topics.length < 2 && s.topic === ALL) s.topic = s.topics[0]; save(); renderSettings(); } }, '✕') : null))),
     h('div', { class: 'row' }, h('div', { class: 'grow' }, topicIn), h('button', { onclick: () => {
@@ -1285,22 +1335,23 @@ function renderSettings() {
 
   root.append(group('grp-rel', 'Releases', og('grp-rel'),
     toggle('Show release notes on cards', 'relNotes', 'Adds a collapsed "Release notes" section to cards with a checked release.'),
-    toggle('Check latest releases when checking Favorites', 'releases', 'Favorites tab only (same as the Check releases box there), includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. You can always check one repo from its ⋯ menu.')));
+    toggle('Check latest releases when checking Favorites', 'releases', 'Favorites tab only (same as the Check releases box there), includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. Repos you marked as installed are always checked. You can check any single repo from its ▾ More panel.')));
 
   const tok = h('input', { type: 'password', value: s.token, placeholder: 'ghp_… or github_pat_…', autocomplete: 'off',
-    onchange: e => { s.token = e.target.value.trim(); save(); renderSyncStatus(); if (syncOn()) syncNow(); } });
+    onchange: e => { s.token = e.target.value.trim(); tokenBad = false; syncFails = 0; ETAG.clear(); save(); renderBanners(); renderSyncStatus(); if (syncOn()) syncNow(); } });
   root.append(group('grp-sync', 'Sync & token', og('grp-sync'),
-    h('div', { class: 'hint', style: 'margin-bottom:10px' }, 'Keeps pins, hidden repos, authors, muted words, topics and filters the same on every device, using a private Gist on your GitHub account. Paste the same token on each device once; after that it syncs by itself. Theme stays per device.'),
+    h('div', { class: 'hint', style: 'margin-bottom:10px' }, 'Keeps favorites, installed versions, hidden repos and authors, muted words, topics and filters the same on every device, using a private Gist on your GitHub account. Paste the same token on each device once; after that it syncs by itself. Theme stays per device.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'GitHub token'), tok,
       h('div', { class: 'hint' }, 'Create one at GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic), with only the "gist" scope ticked. It also raises search limits. Stored only in this browser and sent only to api.github.com — never put in the Gist.')),
     h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => { tok.type = tok.type === 'password' ? 'text' : 'password'; } }, 'Show/hide'),
-      h('button', { class: 'sm danger', onclick: () => { s.token = ''; save(); renderSettings(); } }, 'Clear token')),
+      h('button', { class: 'sm danger', onclick: () => { s.token = ''; tokenBad = false; ETAG.clear(); save(); renderBanners(); renderSettings(); } }, 'Clear token')),
     toggle('Sync across devices', 'sync'),
     h('div', { class: 'hint', id: 'syncLine' }),
+    h('div', { class: 'hint', id: 'rateLine' }),
     h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'sm', onclick: () => syncNow() }, 'Sync now'),
       S.gistId ? h('a', { href: 'https://gist.github.com/' + S.gistId, target: '_blank', rel: 'noopener' }, h('button', { class: 'sm' }, 'Open Gist')) : null),
     toggle('Include token in backups', 'exportToken')));
-  renderSyncStatus();
+  renderSyncStatus(); renderRate();
 
   const paste = h('textarea', { placeholder: 'Or paste backup JSON here' });
   const msg = h('div', { class: 'hint' });
@@ -1320,7 +1371,7 @@ function renderSettings() {
         if (confirm('Reset this device? Hidden list, pins and settings here will be deleted. Your synced Gist is not touched.')) { S = defaults(); prevView = viewKeys(S); save(true); renderAll(); } } }, 'Reset all'))));
 
   root.append(h('div', { class: 'hint', style: 'margin-top:6px' },
-    'Storage: ' + (storageOK ? 'working' : 'NOT available') + ' · ' + Object.keys(S.hidden).length + ' hidden · ' + Object.keys(S.pinned).length + ' pinned · ' + Object.keys(S.seen).length + ' seen'));
+    'Storage: ' + (storageOK ? 'working' : 'NOT available') + ' · ' + Object.keys(S.hidden).length + ' hidden · ' + Object.keys(S.pinned).length + ' favorites · ' + Object.keys(S.installed).length + ' installed · ' + Object.keys(S.seen).length + ' seen'));
 }
 function exportJSON() {
   const o = JSON.parse(JSON.stringify(S));
@@ -1341,7 +1392,7 @@ function doExport() {
   try { navigator.clipboard && navigator.clipboard.writeText(data); } catch (e) {}
   S.changes = 0; S.lastExport = Date.now(); save(); renderBanners();
   if (tab === 'settings') renderSettings();
-  showUndo('Backup saved as ' + name + ' (also copied). If no download appeared, use "Show backup JSON".', () => {});
+  showToast('Backup saved as ' + name + ' (also copied). If no download appeared, use "Show backup JSON".');
 }
 function doImport(text, msg) {
   try {
@@ -1375,7 +1426,10 @@ $('btnLookup').onclick = async () => { await lookup(false); if (S.settings.favWi
 $('btnMore').onclick = () => SR ? searchGH(true) : lookup(true);
 $('btnOnlyNew').onclick = () => { S.settings.onlyNew = !S.settings.onlyNew; save(); renderFeed(); };
 let qTimer = null;
-$('q').addEventListener('input', () => { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); if (!SR) { clearTimeout(qTimer); qTimer = setTimeout(renderFeed, 150); } else { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); } });
+$('q').addEventListener('input', () => {
+  $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim());
+  if (!SR) { clearTimeout(qTimer); qTimer = setTimeout(renderFeed, 150); }
+});
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); searchGH(false); } });
 $('qClr').onclick = () => { if (SR) exitSearch(); else { $('q').value = ''; renderFeed(); } $('q').focus(); };
 $('btnSearch').onclick = () => searchGH(false);
@@ -1411,7 +1465,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => { if (syncOn()) { syncFails = 0; syncNow(); } });
 if (S.settings.autoLookup && Date.now() - Math.min(...(isAll() ? S.settings.topics : [S.settings.topic]).map(t => S.lastLookup[t] || 0)) > 30 * 60e3) lookup(false);
-window.KSU = { instState, updatesAvailable, markInstalled, bulk, startSelect, get sel() { return sel; }, topicTags, muteRe, cleanNotes, topicCache, lookup, refreshWatch, activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
+window.KSU = { safeUrl, pruneRel, get tokenBad() { return tokenBad; }, instState, updatesAvailable, markInstalled, bulk, startSelect, get sel() { return sel; }, topicTags, muteRe, cleanNotes, topicCache, lookup, refreshWatch, activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
 </script>
 </body>
 </html>

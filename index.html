@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.6.0</title>
+<title>KSU Watch 1.6.1</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -31,7 +31,7 @@ nav button.on{color:var(--tx);border-bottom-color:var(--acc)}
 main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .chip{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px;flex:none}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .status{font-size:13px;color:var(--dim);margin:10px 0}
@@ -116,8 +116,8 @@ body.selecting .card .acts{display:none}
 .xp .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 .xp .links a:first-child{padding-left:0}
 .xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
-.qchips{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
-.qchips .chip{font-size:13px;padding:4px 12px}
+.qchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px}
+.qchips .chip{font-size:13px;padding:4px 8px;min-height:40px;white-space:normal;line-height:1.2;text-align:center}
 .srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .srow .status{margin:0;flex:1;min-width:60%}
 #selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r);padding:8px;display:none;align-items:center;gap:8px;z-index:10;box-shadow:0 4px 20px var(--shadow)}
@@ -180,14 +180,14 @@ nav button{white-space:nowrap}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.6.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.6.1 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;

@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.8.0</title>
+<title>KSU Watch 1.8.1</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
 *{box-sizing:border-box}
+html{overflow-anchor:none}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--acc);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -39,7 +40,7 @@ main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(s
 .banner{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--upd);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
 .banner.err{border-left-color:var(--bad)}
 .banner .row{margin-top:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 170px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
 .card.pinned{border-left:3px solid var(--acc)}
 body.selecting .card .name{padding-right:32px}
 body.selecting .card{-webkit-user-select:none;user-select:none}
@@ -101,7 +102,7 @@ details.notes summary{padding:12px 0;font-weight:400;color:var(--rel);min-height
 details.notes summary::after{content:""}
 details.notes div{white-space:pre-wrap;color:var(--desc);word-break:break-word;max-height:260px;overflow:auto;border-left:2px solid var(--line);padding-left:8px}
 body.compact .desc{display:none}
-body.compact .card{padding:9px 12px;contain-intrinsic-size:auto 120px}
+body.compact .card{padding:9px 12px}
 .card{position:relative;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .card.sel{outline:2px solid var(--acc);outline-offset:-2px;background:var(--card2)}
 .card.open .desc{-webkit-line-clamp:unset;display:block}
@@ -208,14 +209,14 @@ body.labels #themeBtn,body.labels .clr.ib{min-width:44px;padding:0}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.8.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.8.1 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button id="selFav"></button><button id="selHide"></button><button id="selX"></button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -746,6 +747,7 @@ function card(it, ctx) {
     S.settings.showTopics && it.t.length ? h('div', { class: 'topics' }, it.t.slice(0, 12).map(t =>
       h('button', { onclick: () => addTopic(t, true) }, '#' + t))) : null);
   if (open) c.append(expanded(it, ctx, r, ins));
+  c.dataset.k = key;
   cardData.set(c, { it, ctx, key });
   return c;
 }
@@ -982,6 +984,25 @@ function renderTopics() {
     t.append(h('button', { class: 'chip' + (tp === S.settings.topic ? ' on' : ''), onclick: () => { S.settings.topic = tp; SR = null; $('q').value = ''; feedErr = ''; save(); renderAll(); } }, tp === ALL ? 'All topics' : '#' + tp));
 }
 let SR = null; // active GitHub search {q,scope,topic,sort,items,page,total,done,incomplete}
+/* ---------- scroll anchoring: redraws never move what you are looking at ---------- */
+let tapKey = '', tapAt = 0;
+function visibleCards() { return [...document.querySelectorAll('main section:not(.hide) .card[data-k]')]; }
+function captureAnchor() {
+  const top = document.querySelector('header').getBoundingClientRect().bottom, cards = visibleCards(), out = [];
+  if (tapKey && Date.now() - tapAt < 15000) { const el = cards.find(c => c.dataset.k === tapKey); if (el) out.push(el); }
+  for (const c of cards) { const r = c.getBoundingClientRect(); if (r.bottom > top + 4) { out.push(c); if (out.length > 8) break; } }
+  return out.map(c => [c.dataset.k, c.getBoundingClientRect().top]);
+}
+function restoreAnchor(a) {
+  if (!a || !a.length) return;
+  const cards = visibleCards();
+  for (const [k, t] of a) {
+    const el = cards.find(c => c.dataset.k === k);
+    if (el) { const d = el.getBoundingClientRect().top - t; if (Math.abs(d) > 0.5) window.scrollBy(0, d); return; }
+  }
+}
+function anchored(fn) { return function () { const a = captureAnchor(); const r = fn.apply(this, arguments); restoreAnchor(a); return r; }; }
+document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('.card[data-k]'); if (c) { tapKey = c.dataset.k; tapAt = Date.now(); } }, true);
 function renderFeed() {
   renderTopics();
   renderAdv();
@@ -1116,6 +1137,7 @@ function renderSearch(list) {
   $('btnMore').classList.toggle('hide', !!SR.done || busy);
 }
 function exitSearch() { SR = null; showFilteredSearch = false; $('q').value = ''; feedErr = ''; renderFeed(); }
+renderFeed = anchored(renderFeed);
 async function searchGH(more, text) {
   if (busy) return;
   const s = S.settings;
@@ -1249,6 +1271,7 @@ function renderWatch() {
   }
   for (const it of items) list.append(card(it, { name: 'watch', badges: S.watch.badges, starred }));
 }
+renderWatch = anchored(renderWatch);
 async function refreshWatch() {
   if (busy) return;
   busy = true; watchErr = ''; watchNote = ''; renderWatch();

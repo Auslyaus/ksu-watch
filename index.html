@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.3.0</title>
+<title>KSU Watch 1.4.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -13,17 +13,18 @@
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--acc);text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:42px;cursor:pointer}
+button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;touch-action:manipulation}
 button:active{background:var(--line)}
 button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
-button.sm{padding:6px 10px;min-height:36px;font-size:14px}
+button.sm{padding:6px 10px;min-height:44px;font-size:14px}
+button:disabled{opacity:.6}
 button.danger{color:var(--bad)}
-input[type=text],input[type=number],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px}
+input[type=text],input[type=number],input[type=password],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
 textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:12px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px 0}
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 h1{font-size:18px;margin:0}
-.rate{font-size:12px;color:var(--dim);text-align:right}
+.rate{font-size:11px;color:var(--dim);text-align:right}
 nav{display:flex;margin-top:8px}
 nav button{flex:1;border:0;border-radius:0;background:none;border-bottom:2px solid transparent;color:var(--dim);padding:10px 4px}
 nav button.on{color:var(--tx);border-bottom-color:var(--acc)}
@@ -31,13 +32,13 @@ main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:90px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.chip{white-space:nowrap;border-radius:999px;padding:6px 12px;min-height:34px;font-size:14px}
+.chip{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .status{font-size:13px;color:var(--dim);margin:10px 0}
 .banner{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--upd);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
 .banner.err{border-left-color:var(--bad)}
 .banner .row{margin-top:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 170px}
 .card.pinned{border-left:3px solid var(--acc)}
 .name{font-weight:600;word-break:break-word;font-size:16px}
 .name .own{color:var(--dim);font-weight:400}
@@ -75,7 +76,7 @@ details[open] summary::after{content:"▴"}
 .inp input{padding-right:44px}
 .clr{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-height:36px;padding:4px 12px;border:0;background:none;color:var(--dim);font-size:16px}
 select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:42px}
-#themeBtn{min-height:34px;padding:4px 10px;font-size:13px}
+#themeBtn{min-height:40px;padding:4px 10px;font-size:13px}
 .topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .topics button{min-height:30px;padding:2px 10px;font-size:12px;border-radius:999px;color:var(--acc)}
 .sbar{display:flex;gap:8px;align-items:center;margin-top:8px}
@@ -88,6 +89,14 @@ details.adv summary{padding:11px 14px;font-weight:500;font-size:14px}
 .grid2 select,.grid2 input{width:100%}
 .tog input+span{margin-left:8px}
 label.tog{justify-content:flex-start}
+.ttag{color:var(--dim);opacity:.8;font-size:12px}
+details.notes{margin-top:6px;font-size:13px}
+details.notes summary{padding:6px 0;font-weight:400;color:var(--rel);min-height:32px}
+details.notes summary::after{content:""}
+details.notes div{white-space:pre-wrap;color:var(--desc);word-break:break-word;max-height:260px;overflow:auto;border-left:2px solid var(--line);padding-left:8px}
+body.compact .desc{display:none}
+body.compact .card{padding:9px 12px;contain-intrinsic-size:auto 120px}
+body.compact .acts{margin-top:6px}
 .hide{display:none!important}
 </style>
 </head>
@@ -110,7 +119,7 @@ label.tog{justify-content:flex-start}
       <button id="btnOnlyNew" class="sm" aria-pressed="false">New &amp; updated only</button>
     </div>
     <div class="sbar">
-      <div class="inp"><input type="text" id="q" placeholder="Filter list, or search GitHub…" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="qClr" aria-label="Clear">✕</button></div>
+      <div class="inp"><input type="text" id="q" placeholder="Filter or search…" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="qClr" aria-label="Clear">✕</button></div>
       <select id="sort" aria-label="Sort"><option value="updated">Updated</option><option value="stars">Stars</option><option value="name">Name</option><option value="best">Best match</option></select>
     </div>
     <div class="sbar hide" id="searchRow">
@@ -140,13 +149,13 @@ label.tog{justify-content:flex-start}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.3.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.4.0 · data from the GitHub API</div>
 </main>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -160,7 +169,8 @@ function defaults() {
       releases: false, minStars: 0, hideArchived: true, forks: false, muted: [], perPage: 50,
       onlyNew: false, exportToken: false, theme: 'auto', sort: 'updated', scope: 'topic', searchSort: 'best',
       autoLookup: false, showTopics: false, sync: false,
-      within: 0, lang: '', favView: 'all', favWithLookup: false },
+      within: 0, lang: '', favView: 'all', favWithLookup: false,
+      allChip: false, relNotes: false, compact: false, topicTag: true },
     hidden: {},   // repoId -> {n,u,at,until?}
     owners: {},   // ownerId -> {o,at}
     pinned: {},   // repoId -> slim repo
@@ -173,7 +183,8 @@ function defaults() {
     lastLookup: {},
     changes: 0, lastExport: 0,
     mt: {},       // sync change times: 'coll:id' / 'set:key' -> {t, d?}
-    gistId: '', lastSync: 0
+    gistId: '', lastSync: 0,
+    etags: {}     // path -> etag for conditional requests (not synced)
   };
 }
 let storageOK = true, freshStart = false;
@@ -193,8 +204,8 @@ function migrate(s) {
   const out = Object.assign(d, s);
   out.settings = Object.assign(defaults().settings, s.settings || {});
   if (!out.settings.topics.length) out.settings.topics = ['kernelsu'];
-  if (!out.settings.topics.includes(out.settings.topic)) out.settings.topic = out.settings.topics[0];
-  for (const k of ['hidden','owners','pinned','unstar','seen','wseen','rel','cache','lastLookup','mt'])
+  if (!out.settings.topics.includes(out.settings.topic) && !(out.settings.topic === '__all' && out.settings.allChip)) out.settings.topic = out.settings.topics[0];
+  for (const k of ['hidden','owners','pinned','unstar','seen','wseen','rel','cache','lastLookup','mt','etags'])
     if (!out[k] || typeof out[k] !== 'object') out[k] = {};
   if (!out.watch || !Array.isArray(out.watch.items)) out.watch = { items: [], badges: {}, at: 0 };
   out.v = 1;
@@ -257,7 +268,7 @@ function applyFilters(items, st, badges, query, onlyNew) {
       || (!!set.lang && (it.l || '').toLowerCase() !== set.lang.toLowerCase());
     if (!drop && muted.length) {
       const hay = (it.n + ' ' + it.d + ' ' + it.t.join(' ')).toLowerCase();
-      drop = muted.some(w => hay.includes(w));
+      drop = muted.some(w => muteRe(w).test(hay));
     }
     if (drop) { filtered++; continue; }
     if (onlyNew && !(badges && badges[it.id])) continue;
@@ -265,6 +276,10 @@ function applyFilters(items, st, badges, query, onlyNew) {
     shown.push(it);
   }
   return { shown, filtered };
+}
+const muteCache = {};
+function muteRe(w) {
+  return muteCache[w] || (muteCache[w] = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 }
 // compare items against a snapshot; returns badges {id:'new'|'upd'} and updates snapshot in place
 function diffSnapshot(items, snap, first, now) {
@@ -315,6 +330,7 @@ function hhmm(ts) { const d = new Date(ts); return String(d.getHours()).padStart
 
 /* ---------- network ---------- */
 const rate = {};
+const ETAG = new Map(); // session cache: unchanged results come back as 304 and do not use rate limit
 class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
 async function gh(path, opt) {
   opt = opt || {};
@@ -322,6 +338,10 @@ async function gh(path, opt) {
   const timer = setTimeout(() => ctl.abort(), TIMEOUT);
   const headers = { 'Accept': 'application/vnd.github+json' };
   if (S.settings.token) headers['Authorization'] = 'Bearer ' + S.settings.token;
+  const get = !opt.method || opt.method === 'GET';
+  const memo = get ? ETAG.get(path) : null;
+  const et = memo ? memo.e : get && opt.etag ? opt.etag : '';
+  if (et) headers['If-None-Match'] = et;
   if (opt.body) headers['Content-Type'] = 'application/json';
   let res;
   try { res = await fetch(API + path, { method: opt.method || 'GET', headers, signal: ctl.signal, cache: 'no-store',
@@ -333,7 +353,20 @@ async function gh(path, opt) {
   if (rs) rate[rs] = { rem: +res.headers.get('x-ratelimit-remaining'), lim: +res.headers.get('x-ratelimit-limit'),
     reset: +res.headers.get('x-ratelimit-reset') * 1000 };
   renderRate();
-  if (res.ok) return res.json();
+  if (res.status === 304) {
+    if (memo) return JSON.parse(JSON.stringify(memo.d));
+    throw new ApiError('Not modified', 304);
+  }
+  if (res.ok) {
+    const data = await res.json();
+    const tag = res.headers.get('etag');
+    if (get && tag) {
+      ETAG.set(path, { e: tag, d: data });
+      if (ETAG.size > 60) ETAG.delete(ETAG.keys().next().value);
+      if (opt.onEtag) opt.onEtag(tag);
+    }
+    return data;
+  }
   const r = rs && rate[rs];
   if ((res.status === 403 || res.status === 429) && (!r || r.rem === 0 || res.headers.get('retry-after')))
     throw new ApiError('GitHub rate limit reached' + (r ? ', resets at ' + hhmm(r.reset) : '') + '. Try later, or add a token in Settings.', res.status);
@@ -342,24 +375,37 @@ async function gh(path, opt) {
   if (res.status === 422) throw new ApiError('GitHub rejected the query (check the topic name).', 422);
   throw new ApiError('GitHub error ' + res.status + '.', res.status);
 }
-function relFrom(list, p) {
+function relFrom(list, p, et) {
   const r = Array.isArray(list) ? list[0] : null;
-  if (!r) return { tag: '', none: true, p };
+  if (!r) return { tag: '', none: true, p, et };
   const zip = (r.assets || []).find(a => /\.zip$/i.test(a.name));
   return { tag: r.tag_name || r.name || '', date: r.published_at || r.created_at, pre: !!r.prerelease,
-    url: r.html_url, zip: zip ? zip.browser_download_url : '', zipName: zip ? zip.name : '', p };
+    url: r.html_url, zip: zip ? zip.browser_download_url : '', zipName: zip ? zip.name : '', p,
+    notes: cleanNotes(r.body), et };
+}
+function cleanNotes(b) {
+  if (!b) return '';
+  b = String(b).replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/\*\*|__|`/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  return b.length > 600 ? b.slice(0, 600).trim() + '…' : b;
 }
 async function fetchRelease(item) {
-  try { return relFrom(await gh('/repos/' + item.n + '/releases?per_page=1'), item.p); }
-  catch (e) { if (e.status === 404) return { tag: '', none: true, p: item.p }; throw e; }
+  const path = '/repos/' + item.n + '/releases?per_page=1', old = S.rel[item.id];
+  let et = '';
+  try { const list = await gh(path, { etag: old && old.et, onEtag: e => { et = e; } }); return relFrom(list, item.p, et); }
+  catch (e) {
+    if (e.status === 304 && old) return Object.assign({}, old, { p: item.p });
+    if (e.status === 404) return { tag: '', none: true, p: item.p };
+    throw e;
+  }
 }
 
 /* ---------- sync (private GitHub Gist, newest change wins) ---------- */
 const SYNC_FILE = 'ksu-watch-sync.json';
 const SYNC_MAPS = ['hidden', 'owners', 'pinned', 'unstar'];
 const SYNC_SET = ['topics', 'muted', 'minStars', 'hideArchived', 'forks', 'perPage', 'starred', 'username', 'releases',
-  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup'];
-let prevView = null, applyingSync = false, syncing = false, syncTimer = null, syncMsg = '', syncErr = false;
+  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup', 'allChip', 'relNotes', 'compact', 'topicTag'];
+let syncFails = 0, prevView = null, applyingSync = false, syncing = false, syncTimer = null, syncMsg = '', syncErr = false;
 function syncOn() { return !!(S && S.settings.sync && S.settings.token); }
 // flat view of everything that syncs; pinned compares existence only (refreshing repo data is not a user change)
 function viewKeys(st) {
@@ -427,11 +473,11 @@ function applyPayload(P) {
   for (const c of SYNC_MAPS) S[c] = P.maps[c] || {};
   for (const n in P.set) if (P.set[n] !== undefined) S.settings[n] = P.set[n];
   if (!Array.isArray(S.settings.topics) || !S.settings.topics.length) S.settings.topics = ['kernelsu'];
-  if (!S.settings.topics.includes(S.settings.topic)) S.settings.topic = S.settings.topics[0];
+  if (!S.settings.topics.includes(S.settings.topic) && !(S.settings.topic === '__all' && S.settings.allChip)) S.settings.topic = S.settings.topics[0];
   S.mt = P.mt || {}; S.seen = P.seen || {}; S.wseen = P.wseen || {}; S.lastLookup = P.lastLookup || {};
   prevView = viewKeys(S);
 }
-function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(), ms == null ? 4000 : ms); }
+function scheduleSync(ms) { clearTimeout(syncTimer); syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, ms == null ? 4000 : ms); }
 async function findGist() {
   if (S.gistId) return S.gistId;
   for (let p = 1; p <= 3; p++) {
@@ -453,7 +499,7 @@ async function readGist(id) {
 async function syncNow() {
   if (!syncOn()) return;
   if (syncing) { scheduleSync(2000); return; }
-  clearTimeout(syncTimer);
+  clearTimeout(syncTimer); syncTimer = null;
   syncing = true; syncErr = false; syncMsg = 'syncing…'; renderSyncStatus();
   try {
     let id = await findGist(), remote = null;
@@ -476,9 +522,14 @@ async function syncNow() {
     save(true);
     applyingSync = false;
     if (after !== before) renderAll(true);
+    syncFails = 0;
   } catch (e) {
     applyingSync = false; syncErr = true;
-    syncMsg = e.status === 404 || e.status === 403 ? 'Sync failed: the token needs the "gist" permission.' : 'Sync failed: ' + e.message;
+    syncMsg = e.status === 401 ? 'Sync failed: GitHub rejected the token (expired or deleted). Paste a new one.'
+      : e.status === 404 || e.status === 403 ? 'Sync failed: the token needs the "gist" permission.'
+      : e.status === 0 ? 'Sync paused: offline. It will retry when you are back online.' : 'Sync failed: ' + e.message;
+    // retry later for temporary problems, never in a tight loop
+    if (e.status !== 401 && e.status !== 403 && e.status !== 404 && syncFails < 3) scheduleSync(30000 * Math.pow(2, syncFails++));
   }
   syncing = false; renderSyncStatus();
 }
@@ -506,7 +557,7 @@ function h(tag, props, ...kids) {
     else if (k === 'text') el.textContent = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
 let undoTimer = null;
@@ -542,6 +593,13 @@ function badgeEl(kind) {
   return kind === 'new' ? h('span', { class: 'badge b-new' }, 'NEW') : kind === 'upd' ? h('span', { class: 'badge b-upd' }, 'UPDATED')
     : kind === 'rel' ? h('span', { class: 'badge b-rel' }, 'NEW RELEASE') : null;
 }
+// topics this repo was found under: your tracked topics it carries (current one first), max 2
+function topicTags(it, ctx) {
+  const tracked = S.settings.topics, out = [];
+  if (ctx.topic && (it.t.includes(ctx.topic) || ctx.name === 'feed')) out.push(ctx.topic);
+  for (const t of it.t) if (tracked.includes(t) && !out.includes(t)) out.push(t);
+  return out;
+}
 function card(it, ctx) {
   const pinned = !!S.pinned[it.id];
   const badges = ctx.badges && ctx.badges[it.id];
@@ -551,16 +609,18 @@ function card(it, ctx) {
   const [own, nm] = it.n.split('/');
   const c = h('div', { class: 'card' + (pinned && ctx.name === 'watch' ? ' pinned' : '') },
     h('div', { class: 'name' }, h('a', { href: it.u, target: '_blank', rel: 'noopener' }, h('span', { class: 'own' }, own + '/'), nm),
-      kinds.map(badgeEl), ctx.name === 'search' && S.pinned[it.id] ? h('span', { class: 'badge b-new' }, 'PINNED') : null, it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
+      kinds.map(badgeEl), ctx.name === 'search' && S.pinned[it.id] ? h('span', { class: 'badge b-new' }, '★') : null, it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
     it.d ? h('div', { class: 'desc' }, it.d) : null,
     h('div', { class: 'meta' }, h('span', null, '★ ' + fmtNum(it.s)), it.l ? h('span', null, it.l) : null,
       h('span', null, 'pushed ' + ago(it.p)), it.f ? h('span', null, 'fork') : null,
-      ctx.name === 'watch' && ctx.starred && ctx.starred.has(it.id) ? h('span', null, 'starred') : null),
+      ctx.name === 'watch' && ctx.starred && ctx.starred.has(it.id) ? h('span', null, 'starred') : null,
+      S.settings.topicTag ? (tt => [tt.slice(0, 2).map(t => h('span', { class: 'ttag' }, '#' + t)), tt.length > 2 ? h('span', { class: 'ttag' }, '+' + (tt.length - 2)) : null].flat())(topicTags(it, ctx)) : null),
     r && !r.none ? h('div', { class: 'relline' },
       h('a', { href: r.url, target: '_blank', rel: 'noopener', style: 'color:inherit' }, '🏷 ' + r.tag), h('span', null, ago(r.date)),
       r.pre ? h('span', null, 'pre-release') : null,
       r.zip ? h('a', { href: r.zip, target: '_blank', rel: 'noopener', style: 'color:inherit' }, '⬇ ' + (r.zipName || 'zip')) : null)
       : r && r.none ? h('div', { class: 'relline', style: 'color:var(--dim)' }, 'No releases') : null,
+    S.settings.relNotes && r && r.notes ? h('details', { class: 'notes' }, h('summary', null, 'Release notes'), h('div', null, r.notes)) : null,
     S.settings.showTopics && it.t.length ? h('div', { class: 'topics' }, it.t.slice(0, 12).map(t =>
       h('button', { onclick: () => addTopic(t, true) }, '#' + t))) : null);
   const acts = h('div', { class: 'acts' });
@@ -588,11 +648,25 @@ function card(it, ctx) {
 }
 
 /* ---------- feed ---------- */
-function topicCache() { return S.cache[S.settings.topic]; }
+const ALL = '__all';
+function isAll() { return S.settings.allChip && S.settings.topic === ALL; }
+// for the All view: merge every topic's cached results (no extra API calls)
+function topicCache() {
+  if (!isAll()) return S.cache[S.settings.topic];
+  const caches = S.settings.topics.map(t => S.cache[t]).filter(Boolean);
+  if (!caches.length) return null;
+  const map = new Map(), badges = {};
+  for (const c of caches) { for (const it of c.items) if (!map.has(it.id)) map.set(it.id, it); Object.assign(badges, c.badges); }
+  return { items: [...map.values()].sort(byPushed), badges, at: Math.min(...caches.map(c => c.at)), done: true,
+    incomplete: caches.some(c => c.incomplete), firstRun: caches.every(c => c.firstRun), all: true };
+}
+function searchTopic() { return curTopic() || S.settings.topics[0]; }
+function curTopic() { return isAll() ? '' : S.settings.topic; }
 function renderTopics() {
   const t = $('topics'); t.replaceChildren();
-  for (const tp of S.settings.topics)
-    t.append(h('button', { class: 'chip' + (tp === S.settings.topic ? ' on' : ''), onclick: () => { S.settings.topic = tp; SR = null; $('q').value = ''; feedErr = ''; save(); renderAll(); } }, '#' + tp));
+  const tps = S.settings.allChip && S.settings.topics.length > 1 ? [ALL, ...S.settings.topics] : S.settings.topics;
+  for (const tp of tps)
+    t.append(h('button', { class: 'chip' + (tp === S.settings.topic ? ' on' : ''), onclick: () => { S.settings.topic = tp; SR = null; $('q').value = ''; feedErr = ''; save(); renderAll(); } }, tp === ALL ? 'All topics' : '#' + tp));
 }
 let SR = null; // active GitHub search {q,scope,topic,sort,items,page,total,done,incomplete}
 function renderFeed() {
@@ -608,7 +682,7 @@ function renderFeed() {
   $('searchRow').classList.toggle('hide', !typed);
   $('btnSearch').textContent = busy && SR ? 'Searching…' : 'Search GitHub for “' + (typed.length > 24 ? typed.slice(0, 24) + '…' : typed) + '”';
   $('btnSearch').disabled = busy;
-  $('scope').options[0].textContent = 'in #' + S.settings.topic;
+  $('scope').options[0].textContent = 'in #' + searchTopic();
   $('scope').value = S.settings.scope;
   $('sort').value = SR ? S.settings.searchSort : S.settings.sort;
   $('sort').options[3].hidden = !SR; $('sort').options[3].disabled = !SR;
@@ -618,7 +692,7 @@ function renderFeed() {
   const c = topicCache();
   if (!c) {
     $('feedStatus').textContent = '';
-    list.append(h('div', { class: 'empty' }, 'Tap Lookup to load the latest #' + S.settings.topic + ' repos.'));
+    list.append(h('div', { class: 'empty' }, (isAll() ? 'Tap Lookup to load the latest repos for all your topics.' : 'Tap Lookup to load the latest #' + S.settings.topic + ' repos.')));
     $('btnMore').classList.add('hide');
     return;
   }
@@ -627,11 +701,11 @@ function renderFeed() {
   const nb = c.items.filter(i => c.badges[i.id] && !isHidden(i, S) && !S.owners[i.oid]).length;
   $('feedStatus').textContent = 'Showing ' + shown.length + ' · ' + filtered + ' filtered · ' + nb + ' new/updated · looked up ' + ago(new Date(c.at).toISOString()) +
     (c.incomplete ? ' · GitHub returned partial results' : '');
-  if (c.firstRun) list.append(h('div', { class: 'banner' }, 'First lookup for this topic: everything is recorded now, and NEW/UPDATED badges will start from your next lookup.'));
+  if (c.firstRun) list.append(h('div', { class: 'banner' }, (c.all ? 'First lookup for these topics' : 'First lookup for this topic') + ': everything is recorded now, and NEW/UPDATED badges will start from your next lookup.'));
   if (!shown.length) list.append(h('div', { class: 'empty' },
     typed ? 'No loaded repos match “' + typed + '”. Tap “Search GitHub” to search beyond this list.'
       : onlyNew ? 'Nothing new or updated since your last lookup.' : 'Nothing to show with the current filters.'));
-  for (const it of shown) list.append(card(it, { name: 'feed', badges: c.badges }));
+  for (const it of shown) list.append(card(it, { name: 'feed', badges: c.badges, topic: curTopic() }));
   $('btnMore').textContent = 'Load more';
   $('btnMore').classList.toggle('hide', !!c.done || busy);
 }
@@ -663,7 +737,7 @@ function renderAdv() {
           h('option', { value: '' }, 'Any'), langs.map(l => h('option', { value: l, selected: s.lang === l }, l)))),
       h('div', null, h('label', { class: 'l hint' }, 'Search scope'),
         h('select', { onchange: e => { s.scope = e.target.value; save(); renderFeed(); if (SR) searchGH(false, SR.q); } },
-          h('option', { value: 'topic', selected: s.scope === 'topic' }, 'In #' + s.topic), h('option', { value: 'all', selected: s.scope === 'all' }, 'All GitHub')))),
+          h('option', { value: 'topic', selected: s.scope === 'topic' }, 'In #' + searchTopic()), h('option', { value: 'all', selected: s.scope === 'all' }, 'All GitHub')))),
     h('div', { style: 'margin-top:8px' }, chk('Show archived repos', 'hideArchived', true), chk('Include forks', 'forks')),
     h('div', { class: 'field', style: 'margin:8px 0 0' }, h('label', { class: 'l hint' }, 'Muted words'),
       s.muted.length ? h('div', null, s.muted.map(w => h('span', { class: 'tag' }, w,
@@ -687,7 +761,7 @@ function renderSearch(list) {
       SR.scope === 'topic' ? h('button', { class: 'sm', onclick: () => { S.settings.scope = 'all'; save(); searchGH(false, SR.q); } }, 'Search all GitHub') : null)));
   if (!items.length && !busy) list.append(h('div', { class: 'empty' }, 'No results' + (SR.scope === 'topic' ? '. Try “all GitHub” scope.' : '.')));
   for (const it of items) {
-    const el = card(it, { name: 'search' });
+    const el = card(it, { name: 'search', topic: SR.scope === 'topic' ? SR.topic : '' });
     if (showFilteredSearch && !res.shown.includes(it)) el.style.opacity = '.55';
     list.append(el);
   }
@@ -700,7 +774,7 @@ async function searchGH(more, text) {
   const s = S.settings;
   text = (text != null ? text : $('q').value).trim();
   if (!text) return;
-  if (!more) { SR = { q: text, scope: s.scope, topic: s.topic, sort: s.searchSort, items: [], page: 0, total: 0, done: false, incomplete: false }; showFilteredSearch = false; }
+  if (!more) { SR = { q: text, scope: s.scope, topic: searchTopic(), sort: s.searchSort, items: [], page: 0, total: 0, done: false, incomplete: false }; showFilteredSearch = false; }
   $('q').value = SR.q;
   busy = true; feedErr = ''; renderFeed();
   try {
@@ -749,8 +823,18 @@ async function fetchTopicPage(topic, page) {
 }
 async function lookup(more) {
   if (busy) return;
-  const topic = S.settings.topic;
-  busy = true; feedErr = ''; renderFeed();
+  if (!isAll()) return lookupTopic(S.settings.topic, more);
+  busy = true; feedErr = '';
+  for (const t of S.settings.topics) {
+    $('feedStatus').textContent = 'Looking up #' + t + '…';
+    busy = false; await lookupTopic(t, false, true); busy = true;
+    if (feedErr) break;
+  }
+  busy = false; renderFeed(); renderBanners();
+}
+async function lookupTopic(topic, more, quiet) {
+  if (busy) return;
+  busy = true; if (!quiet) { feedErr = ''; renderFeed(); }
   try {
     const prev = S.cache[topic];
     let items = more && prev ? prev.items.slice() : [];
@@ -781,8 +865,8 @@ async function lookup(more) {
     pruneSeen(S.seen, now);
     S.cache[topic] = { items, badges, at: now, page, total, incomplete, done, firstRun: more && prev ? prev.firstRun : firstRun };
     save();
-  } catch (e) { feedErr = e.message; }
-  busy = false; renderFeed(); renderBanners();
+  } catch (e) { feedErr = (quiet ? '#' + topic + ': ' : '') + e.message; }
+  busy = false; if (!quiet) { renderFeed(); renderBanners(); }
 }
 
 /* ---------- watching ---------- */
@@ -831,11 +915,13 @@ async function refreshWatch() {
     // 2) pinned not covered by starred: refresh by id (follows renames)
     const have = new Set(S.watch.items.map(i => i.id));
     for (const id of Object.keys(S.pinned)) {
+      if (!S.pinned[id]) continue;
       if (have.has(+id)) { S.pinned[id] = S.watch.items.find(i => i.id === +id); continue; }
-      try { S.pinned[id] = slim(await gh('/repositories/' + id)); }
-      catch (e) { if (e.status !== 404) throw e; }
+      const path = '/repositories/' + id;
+      try { S.pinned[id] = slim(await gh(path, { etag: S.etags[path], onEtag: e => { S.etags[path] = e; } })); }
+      catch (e) { if (e.status !== 404 && e.status !== 304) throw e; }
     }
-    for (const id of Object.keys(S.pinned)) if (have.has(+id)) S.pinned[id] = S.watch.items.find(i => i.id === +id);
+    for (const k in S.etags) if (k.startsWith('/repositories/') && !S.pinned[k.slice(14)]) delete S.etags[k];
     const items = watchItems();
     // 3) badges
     const first = !S.watch.at;
@@ -941,7 +1027,7 @@ function group(id, title, open, ...kids) {
 }
 function toggle(label, key, hint) {
   return h('div', null, h('label', { class: 'tog' }, h('span', null, label),
-    h('input', { type: 'checkbox', checked: !!S.settings[key], onchange: e => { S.settings[key] = e.target.checked; save(); if (key === 'sync') { renderSyncStatus(); if (e.target.checked) syncNow(); } else if (key !== 'exportToken') reapply(); } })),
+    h('input', { type: 'checkbox', checked: !!S.settings[key], onchange: e => { S.settings[key] = e.target.checked; save(); if (key === 'sync') { renderSyncStatus(); if (e.target.checked) syncNow(); } else if (key === 'compact') document.body.classList.toggle('compact', e.target.checked); else if (key === 'allChip' && !e.target.checked && S.settings.topic === ALL) { S.settings.topic = S.settings.topics[0]; save(); } else if (key !== 'exportToken') reapply(); } })),
     hint ? h('div', { class: 'hint', style: 'margin-top:-4px;margin-bottom:6px' }, hint) : null);
 }
 function reapply() { if (tab !== 'settings') renderAll(); }
@@ -959,7 +1045,7 @@ function renderSettings() {
     h('div', null, s.topics.map(t => h('span', { class: 'tag' }, '#' + t,
       s.topics.length > 1 ? h('button', { class: 'sm', 'aria-label': 'remove', onclick: () => {
         s.topics = s.topics.filter(x => x !== t); delete S.cache[t];
-        if (s.topic === t) s.topic = s.topics[0]; save(); renderSettings(); } }, '✕') : null))),
+        if (s.topic === t) s.topic = s.topics[0]; if (s.topics.length < 2 && s.topic === ALL) s.topic = s.topics[0]; save(); renderSettings(); } }, '✕') : null))),
     h('div', { class: 'row' }, h('div', { class: 'grow' }, topicIn), h('button', { onclick: () => {
       const t = cleanTopic(topicIn.value);
       if (!validTopic(t)) { topicErr.textContent = 'Use lowercase letters, numbers and dashes.'; return; }
@@ -970,7 +1056,10 @@ function renderSettings() {
 
   root.append(group('grp-filters', 'Feed', og('grp-filters'),
     h('div', { class: 'hint', style: 'margin-bottom:8px' }, 'Search filters (stars, date, language, forks, archived, muted words) are on the Feed tab under Advanced search.'),
-    toggle('Show topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
+    toggle('Show source topic on cards', 'topicTag', 'A small #topic label showing which of your topics the repo came from.'),
+    toggle('Show all topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
+    toggle('"All topics" feed', 'allChip', 'Adds an All topics chip that merges every topic into one list. Lookup there checks each topic in turn.'),
+    toggle('Compact cards', 'compact', 'Hides descriptions so more repos fit on screen.'),
     toggle('Auto lookup when opened', 'autoLookup', 'Runs Lookup on open if the last one was over 30 minutes ago.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'Results per page'),
       h('select', { style: 'width:100%',
@@ -985,6 +1074,7 @@ function renderSettings() {
     toggle('Include my starred repos', 'starred', 'Adds your GitHub stars to the Favorites tab (up to 500).')));
 
   root.append(group('grp-rel', 'Releases', og('grp-rel'),
+    toggle('Show release notes on cards', 'relNotes', 'Adds a collapsed "Release notes" section to cards with a checked release.'),
     toggle('Check latest releases when checking Favorites', 'releases', 'Favorites tab only (same as the Check releases box there), includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. You can always check one repo from its ⋯ menu.')));
 
   const tok = h('input', { type: 'password', value: s.token, placeholder: 'ghp_… or github_pat_…', autocomplete: 'off',
@@ -1024,7 +1114,7 @@ function renderSettings() {
 }
 function exportJSON() {
   const o = JSON.parse(JSON.stringify(S));
-  delete o.cache; delete o.gistId; delete o.lastSync; o.watch = { items: [], badges: {}, at: o.watch.at };
+  delete o.cache; delete o.etags; delete o.gistId; delete o.lastSync; o.watch = { items: [], badges: {}, at: o.watch.at };
   if (!S.settings.exportToken) o.settings.token = '';
   o.exported = new Date().toISOString(); o.app = 'ksu-watch ' + VERSION;
   return JSON.stringify(o, null, 1);
@@ -1059,6 +1149,7 @@ function renderFavTab() {
   $('tabFav').textContent = 'Favorites' + (ids.length ? ' (' + ids.length + ')' : '');
 }
 function renderAll(fromSync) {
+  document.body.classList.toggle('compact', !!S.settings.compact);
   renderFavTab();
   if (fromSync === true && tab === 'settings' && $('settingsBody').contains(document.activeElement)) { renderBanners(); return; }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
@@ -1073,7 +1164,8 @@ $('tabs').addEventListener('click', e => { const t = e.target.closest('button');
 $('btnLookup').onclick = async () => { await lookup(false); if (S.settings.favWithLookup && watchItems().length) { await refreshWatch(); renderFeed(); } };
 $('btnMore').onclick = () => SR ? searchGH(true) : lookup(true);
 $('btnOnlyNew').onclick = () => { S.settings.onlyNew = !S.settings.onlyNew; save(); renderFeed(); };
-$('q').addEventListener('input', () => { if (!SR) renderFeed(); else { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); } });
+let qTimer = null;
+$('q').addEventListener('input', () => { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); if (!SR) { clearTimeout(qTimer); qTimer = setTimeout(renderFeed, 150); } else { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); } });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); searchGH(false); } });
 $('qClr').onclick = () => { if (SR) exitSearch(); else { $('q').value = ''; renderFeed(); } $('q').focus(); };
 $('btnSearch').onclick = () => searchGH(false);
@@ -1095,9 +1187,14 @@ applyTheme();
 prevView = viewKeys(S);
 renderAll();
 if (syncOn()) syncNow();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncOn() && Date.now() - S.lastSync > 60e3) syncNow(); });
-if (S.settings.autoLookup && Date.now() - (S.lastLookup[S.settings.topic] || 0) > 30 * 60e3) lookup(false);
-window.KSU = { activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
+document.addEventListener('visibilitychange', () => {
+  if (!syncOn()) return;
+  if (document.visibilityState === 'hidden') { if (syncTimer) syncNow(); }   // push pending changes before the tab sleeps
+  else if (Date.now() - S.lastSync > 60e3) syncNow();
+});
+window.addEventListener('online', () => { if (syncOn()) { syncFails = 0; syncNow(); } });
+if (S.settings.autoLookup && Date.now() - Math.min(...(isAll() ? S.settings.topics : [S.settings.topic]).map(t => S.lastLookup[t] || 0)) > 30 * 60e3) lookup(false);
+window.KSU = { topicTags, muteRe, cleanNotes, topicCache, lookup, refreshWatch, activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.2.0</title>
+<title>KSU Watch 1.3.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -82,6 +82,12 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
 .badge.b-hid{background:var(--dim)}
 :root[data-theme=light] .b-rel{background:#b392f0}
 :root[data-theme=light] .b-arc{background:#aab2bf}
+details.adv{margin:8px 0 0}
+details.adv summary{padding:11px 14px;font-weight:500;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 select,.grid2 input{width:100%}
+.tog input+span{margin-left:8px}
+label.tog{justify-content:flex-start}
 .hide{display:none!important}
 </style>
 </head>
@@ -90,7 +96,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   <div class="top"><h1>KSU Watch</h1><div class="row" style="flex-wrap:nowrap"><div class="rate" id="rate"></div><span class="rate" id="syncSt"></span><button id="themeBtn" aria-label="Theme"></button></div></div>
   <nav id="tabs">
     <button data-t="feed" class="on">Feed</button>
-    <button data-t="watch">Watching</button>
+    <button data-t="watch" id="tabFav">Favorites</button>
     <button data-t="hidden">Hidden</button>
     <button data-t="settings">Settings</button>
   </nav>
@@ -111,13 +117,19 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
       <button class="grow" id="btnSearch">Search GitHub</button>
       <select id="scope" aria-label="Search scope"><option value="topic">in topic</option><option value="all">all GitHub</option></select>
     </div>
+    <details id="adv" class="adv"><summary id="advSum">Advanced search</summary><div class="body" id="advBody"></div></details>
     <div class="status" id="feedStatus"></div>
     <div id="feedList"></div>
     <button class="hide" id="btnMore" style="width:100%">Load more</button>
   </section>
   <section id="v-watch" class="hide">
     <div class="row">
-      <button class="pri grow" id="btnWatch">Refresh</button>
+      <button class="pri grow" id="btnWatch">Check for updates</button>
+      <select id="favView" aria-label="Show"><option value="all">All</option><option value="fav">Favorites only</option><option value="stars">GitHub stars only</option><option value="upd">Updated only</option></select>
+    </div>
+    <div class="row" style="margin-top:8px;gap:16px">
+      <label class="tog" style="padding:0;min-height:34px"><input type="checkbox" id="favRel"><span>Check releases</span></label>
+      <label class="tog" style="padding:0;min-height:34px"><input type="checkbox" id="favLookup"><span>Also check on Lookup</span></label>
     </div>
     <div class="sbar">
       <div class="inp"><input type="text" id="addUrl" placeholder="Add repo: owner/name or GitHub URL" autocomplete="off"><button class="clr hide" id="addClr" aria-label="Clear">✕</button></div>
@@ -128,13 +140,13 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.2.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.3.0 · data from the GitHub API</div>
 </main>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -147,7 +159,8 @@ function defaults() {
     settings: { topics: ['kernelsu'], topic: 'kernelsu', username: '', token: '', starred: false,
       releases: false, minStars: 0, hideArchived: true, forks: false, muted: [], perPage: 50,
       onlyNew: false, exportToken: false, theme: 'auto', sort: 'updated', scope: 'topic', searchSort: 'best',
-      autoLookup: false, showTopics: false, sync: false },
+      autoLookup: false, showTopics: false, sync: false,
+      within: 0, lang: '', favView: 'all', favWithLookup: false },
     hidden: {},   // repoId -> {n,u,at,until?}
     owners: {},   // ownerId -> {o,at}
     pinned: {},   // repoId -> slim repo
@@ -215,8 +228,17 @@ function sortItems(items, how) {
   else if (how === 'updated') a.sort(byPushed);
   return a; // 'best' keeps GitHub's order
 }
-function buildSearchQuery(text, scope, topic, forks) {
-  return text.trim().replace(/\s+/g, ' ') + (scope === 'topic' ? ' topic:' + topic : '') + (forks ? ' fork:true' : '');
+function buildSearchQuery(text, scope, topic, forks, f) {
+  f = f || {};
+  let q = text.trim().replace(/\s+/g, ' ') + (scope === 'topic' ? ' topic:' + topic : '') + (forks ? ' fork:true' : '');
+  if (f.minStars > 0) q += ' stars:>=' + f.minStars;
+  if (f.within > 0) q += ' pushed:>=' + new Date(Date.now() - f.within * 864e5).toISOString().slice(0, 10);
+  if (f.lang) q += ' language:"' + f.lang.replace(/"/g, '') + '"';
+  if (f.hideArchived) q += ' archived:false';
+  return q;
+}
+function activeFilters(s) {
+  return (s.minStars > 0) + (s.within > 0) + !!s.lang + !!s.forks + !s.hideArchived + s.muted.length;
 }
 function isHidden(item, st) {
   const h = st.hidden[item.id];
@@ -230,7 +252,9 @@ function applyFilters(items, st, badges, query, onlyNew) {
   const q = (query || '').trim().toLowerCase();
   const shown = []; let filtered = 0;
   for (const it of items) {
-    let drop = isHidden(it, st) || !!st.owners[it.oid] || (set.hideArchived && it.a) || (it.s < (set.minStars || 0));
+    let drop = isHidden(it, st) || !!st.owners[it.oid] || (set.hideArchived && it.a) || (it.s < (set.minStars || 0))
+      || (set.within > 0 && (!it.p || Date.now() - new Date(it.p).getTime() > set.within * 864e5))
+      || (!!set.lang && (it.l || '').toLowerCase() !== set.lang.toLowerCase());
     if (!drop && muted.length) {
       const hay = (it.n + ' ' + it.d + ' ' + it.t.join(' ')).toLowerCase();
       drop = muted.some(w => hay.includes(w));
@@ -334,7 +358,7 @@ async function fetchRelease(item) {
 const SYNC_FILE = 'ksu-watch-sync.json';
 const SYNC_MAPS = ['hidden', 'owners', 'pinned', 'unstar'];
 const SYNC_SET = ['topics', 'muted', 'minStars', 'hideArchived', 'forks', 'perPage', 'starred', 'username', 'releases',
-  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort'];
+  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup'];
 let prevView = null, applyingSync = false, syncing = false, syncTimer = null, syncMsg = '', syncErr = false;
 function syncOn() { return !!(S && S.settings.sync && S.settings.token); }
 // flat view of everything that syncs; pinned compares existence only (refreshing repo data is not a user change)
@@ -542,10 +566,10 @@ function card(it, ctx) {
   const acts = h('div', { class: 'acts' });
   if (ctx.name !== 'watch') {
     acts.append(h('button', { class: 'sm', onclick: () => hideRepo(it) }, '✕ Hide'),
-      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Pinned' : '☆ Pin'));
+      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'));
   } else {
     acts.append(h('button', { class: 'sm', onclick: () => removeWatch(it, ctx) }, '✕ Remove'),
-      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Pinned' : '☆ Pin'));
+      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'));
   }
   acts.append(h('button', { class: 'sm', onclick: () => { openMore = openMore === key ? null : key; renderAll(); } }, '⋯'));
   c.append(acts);
@@ -573,6 +597,7 @@ function renderTopics() {
 let SR = null; // active GitHub search {q,scope,topic,sort,items,page,total,done,incomplete}
 function renderFeed() {
   renderTopics();
+  renderAdv();
   const onlyNew = S.settings.onlyNew, qv = $('q').value;
   $('btnOnlyNew').classList.toggle('pri', onlyNew);
   $('btnOnlyNew').setAttribute('aria-pressed', onlyNew);
@@ -610,6 +635,44 @@ function renderFeed() {
   $('btnMore').textContent = 'Load more';
   $('btnMore').classList.toggle('hide', !!c.done || busy);
 }
+const WITHIN = [[0, 'Any time'], [1, 'Last 24 hours'], [7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 3 months'], [365, 'Last year']];
+function renderAdv() {
+  const s = S.settings, n = activeFilters(s);
+  $('advSum').textContent = 'Advanced search' + (n ? ' · ' + n + ' active' : '');
+  const body = $('advBody');
+  if (body.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'checkbox') return;
+  body.replaceChildren();
+  const after = () => { save(); renderFeed(); if (SR) searchGH(false, SR.q); };
+  const langs = [...new Set(((topicCache() || {}).items || []).map(i => i.l).filter(Boolean))].sort();
+  if (s.lang && !langs.includes(s.lang)) langs.unshift(s.lang);
+  const muteIn = h('input', { type: 'text', placeholder: 'word to mute', autocomplete: 'off',
+    onkeydown: e => { if (e.key === 'Enter') addMute(); } });
+  const addMute = () => { const w = muteIn.value.trim().toLowerCase(); if (w && !s.muted.includes(w)) { s.muted.push(w); changed(); } muteIn.value = ''; muteIn.blur(); after(); };
+  const chk = (label, key, invert) => h('label', { class: 'tog', style: 'padding:4px 0' },
+    h('input', { type: 'checkbox', checked: invert ? !s[key] : !!s[key], onchange: e => { s[key] = invert ? !e.target.checked : e.target.checked; after(); } }), h('span', null, label));
+  body.append(
+    h('div', { class: 'grid2' },
+      h('div', null, h('label', { class: 'l hint' }, 'Minimum stars'),
+        h('input', { type: 'number', min: '0', inputmode: 'numeric', value: s.minStars || '', placeholder: '0',
+          onchange: e => { s.minStars = Math.max(0, parseInt(e.target.value) || 0); e.target.blur(); after(); } })),
+      h('div', null, h('label', { class: 'l hint' }, 'Updated'),
+        h('select', { onchange: e => { s.within = +e.target.value; after(); } },
+          WITHIN.map(([v, t]) => h('option', { value: v, selected: s.within === v }, t)))),
+      h('div', null, h('label', { class: 'l hint' }, 'Language'),
+        h('select', { onchange: e => { s.lang = e.target.value; after(); } },
+          h('option', { value: '' }, 'Any'), langs.map(l => h('option', { value: l, selected: s.lang === l }, l)))),
+      h('div', null, h('label', { class: 'l hint' }, 'Search scope'),
+        h('select', { onchange: e => { s.scope = e.target.value; save(); renderFeed(); if (SR) searchGH(false, SR.q); } },
+          h('option', { value: 'topic', selected: s.scope === 'topic' }, 'In #' + s.topic), h('option', { value: 'all', selected: s.scope === 'all' }, 'All GitHub')))),
+    h('div', { style: 'margin-top:8px' }, chk('Show archived repos', 'hideArchived', true), chk('Include forks', 'forks')),
+    h('div', { class: 'field', style: 'margin:8px 0 0' }, h('label', { class: 'l hint' }, 'Muted words'),
+      s.muted.length ? h('div', null, s.muted.map(w => h('span', { class: 'tag' }, w,
+        h('button', { class: 'sm', onclick: () => { s.muted = s.muted.filter(x => x !== w); changed(); after(); } }, '✕')))) : null,
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, muteIn), h('button', { onclick: addMute }, 'Mute'))),
+    h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'sm', onclick: () => { s.minStars = 0; s.within = 0; s.lang = ''; s.forks = false; s.hideArchived = true; after(); } }, 'Reset filters'),
+      h('span', { class: 'hint grow' }, 'Applies to the feed and to GitHub search. Muted words are kept when you reset.')));
+}
 let showFilteredSearch = false;
 function renderSearch(list) {
   const res = applyFilters(SR.items, S, null, '', false);
@@ -641,7 +704,7 @@ async function searchGH(more, text) {
   $('q').value = SR.q;
   busy = true; feedErr = ''; renderFeed();
   try {
-    const q = encodeURIComponent(buildSearchQuery(SR.q, SR.scope, SR.topic, s.forks));
+    const q = encodeURIComponent(buildSearchQuery(SR.q, SR.scope, SR.topic, s.forks, s));
     const srt = SR.sort === 'updated' || SR.sort === 'stars' ? '&sort=' + SR.sort + '&order=desc' : '';
     const page = SR.page + 1;
     const d = await gh('/search/repositories?q=' + q + srt + '&per_page=' + s.perPage + '&page=' + page);
@@ -730,17 +793,22 @@ function watchItems() {
   return [...map.values()].sort(byPushed);
 }
 function renderWatch() {
-  $('btnWatch').textContent = busy ? 'Refreshing…' : 'Refresh';
+  $('btnWatch').textContent = busy ? 'Checking…' : 'Check for updates';
   $('btnWatch').disabled = busy;
   const list = $('watchList'); list.replaceChildren();
   if (watchErr) list.append(h('div', { class: 'banner err' }, watchErr));
-  const items = watchItems();
+  const all = watchItems();
   const starred = new Set(S.watch.items.map(i => i.id));
   const s = S.settings;
-  $('watchStatus').textContent = items.length + ' repos' + (S.watch.at ? ' · refreshed ' + ago(new Date(S.watch.at).toISOString()) : '') +
-    (s.starred && s.username ? ' · stars of ' + s.username : '') + (s.releases ? ' · release checks on' : '') + (watchNote ? ' · ' + watchNote : '');
-  if (!items.length) {
-    list.append(h('div', { class: 'empty' }, 'Nothing here yet. Pin repos from the Feed (☆), add one above, or turn on starred sync in Settings → Watching.'));
+  $('favView').value = s.favView; $('favRel').checked = !!s.releases; $('favLookup').checked = !!s.favWithLookup;
+  const items = all.filter(it => s.favView === 'fav' ? !!S.pinned[it.id] : s.favView === 'stars' ? starred.has(it.id)
+    : s.favView === 'upd' ? !!S.watch.badges[it.id] : true);
+  $('watchStatus').textContent = items.length + (items.length !== all.length ? ' of ' + all.length : '') + ' repos' +
+    ' · ' + Object.keys(S.watch.badges).filter(id => all.some(i => i.id === +id)).length + ' updated' + (S.watch.at ? ' · checked ' + ago(new Date(S.watch.at).toISOString()) : '') +
+    (s.starred && s.username ? ' · stars of ' + s.username : '') + (watchNote ? ' · ' + watchNote : '');
+  if (!items.length && all.length) list.append(h('div', { class: 'empty' }, s.favView === 'upd' ? 'No updates since the last check.' : 'Nothing in this view.'));
+  if (!all.length) {
+    list.append(h('div', { class: 'empty' }, 'Nothing here yet. Tap ☆ Favorite on any repo in the Feed or search, add one above, or turn on your GitHub stars in Settings → Favorites.'));
     return;
   }
   for (const it of items) list.append(card(it, { name: 'watch', badges: S.watch.badges, starred }));
@@ -796,7 +864,7 @@ async function refreshWatch() {
     S.watch.badges = badges; S.watch.at = now;
     save();
   } catch (e) { watchErr = e.message; watchNote = ''; save(); }
-  busy = false; renderWatch();
+  busy = false; renderWatch(); renderFavTab();
 }
 async function addRepo() {
   const full = parseRepo($('addUrl').value);
@@ -828,14 +896,14 @@ function togglePin(it) {
   const undo = snapshot(['pinned']);
   if (S.pinned[it.id]) delete S.pinned[it.id]; else { S.pinned[it.id] = it; delete S.unstar[it.id]; }
   changed(); renderAll();
-  showUndo((S.pinned[it.id] ? 'Pinned: ' : 'Unpinned: ') + it.n, undo);
+  showUndo((S.pinned[it.id] ? 'Added to Favorites: ' : 'Removed from Favorites: ') + it.n, undo);
 }
 function removeWatch(it, ctx) {
   const undo = snapshot(['pinned', 'unstar']);
   delete S.pinned[it.id];
   if (ctx.starred.has(it.id)) S.unstar[it.id] = { n: it.n, u: it.u, at: Date.now() };
   changed(); renderAll();
-  showUndo('Removed from Watching: ' + it.n, undo);
+  showUndo('Removed from Favorites: ' + it.n, undo);
 }
 async function checkOneRelease(it) {
   openMore = null;
@@ -860,9 +928,9 @@ function renderHidden() {
   };
   sec('Hidden repos', Object.entries(S.hidden), k => delete S.hidden[k], v => v.n);
   sec('Hidden authors', Object.entries(S.owners), k => delete S.owners[k], v => v.o);
-  sec('Removed from Watching (starred)', Object.entries(S.unstar), k => delete S.unstar[k], v => v.n);
+  sec('GitHub stars removed from Favorites', Object.entries(S.unstar), k => delete S.unstar[k], v => v.n);
   root.append(h('div', { class: 'sec' }, 'Muted words (' + S.settings.muted.length + ')'),
-    h('div', { class: 'hint' }, 'Edit in Settings → Filters. Repos whose name, description or topics contain these are hidden.'));
+    h('div', { class: 'hint' }, 'Edit on the Feed tab → Advanced search. Repos whose name, description or topics contain these are hidden.'));
 }
 
 /* ---------- settings ---------- */
@@ -900,33 +968,24 @@ function renderSettings() {
     topicErr,
     h('div', { class: 'hint' }, 'Topics are GitHub tags, e.g. kernelsu, magisk-module, apatch, ksu-module.')));
 
-  const muteIn = h('input', { type: 'text', placeholder: 'word to mute', autocomplete: 'off' });
-  root.append(group('grp-filters', 'Filters', og('grp-filters'),
-    h('div', { class: 'field' }, h('label', { class: 'l' }, 'Minimum stars'),
-      h('input', { type: 'number', min: '0', value: s.minStars, inputmode: 'numeric', onchange: e => { s.minStars = Math.max(0, parseInt(e.target.value) || 0); save(); } })),
-    toggle('Hide archived repos', 'hideArchived'),
+  root.append(group('grp-filters', 'Feed', og('grp-filters'),
+    h('div', { class: 'hint', style: 'margin-bottom:8px' }, 'Search filters (stars, date, language, forks, archived, muted words) are on the Feed tab under Advanced search.'),
     toggle('Show topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
     toggle('Auto lookup when opened', 'autoLookup', 'Runs Lookup on open if the last one was over 30 minutes ago.'),
-    toggle('Include forks', 'forks', 'Forks are skipped by GitHub search unless this is on.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'Results per page'),
-      h('select', { style: 'width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px',
+      h('select', { style: 'width:100%',
         onchange: e => { s.perPage = +e.target.value; save(); } },
-        [30, 50, 100].map(n => h('option', { value: n, selected: s.perPage === n }, String(n))))),
-    h('div', { class: 'field' }, h('label', { class: 'l' }, 'Muted words'),
-      h('div', null, s.muted.map(w => h('span', { class: 'tag' }, w, h('button', { class: 'sm', onclick: () => { s.muted = s.muted.filter(x => x !== w); changed(); renderSettings(); } }, '✕')))),
-      h('div', { class: 'row' }, h('div', { class: 'grow' }, muteIn), h('button', { onclick: () => {
-        const w = muteIn.value.trim().toLowerCase(); if (w && !s.muted.includes(w)) { s.muted.push(w); changed(); } renderSettings(); } }, 'Mute')),
-      h('div', { class: 'hint' }, 'Matches name, description and topics. Example: "manager", "rom", "theme".'))));
+        [30, 50, 100].map(n => h('option', { value: n, selected: s.perPage === n }, String(n)))))));
 
-  root.append(group('grp-watch', 'Watching', og('grp-watch'),
+  root.append(group('grp-watch', 'Favorites', og('grp-watch'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'GitHub username'),
       h('input', { type: 'text', value: s.username, placeholder: 'your username', autocomplete: 'off', autocapitalize: 'off',
         onchange: e => { s.username = e.target.value.trim(); save(); } }),
       h('div', { class: 'hint' }, 'Starred repos are public, so no login is needed.')),
-    toggle('Include my starred repos', 'starred', 'Adds your stars to the Watching tab on Refresh (up to 500).')));
+    toggle('Include my starred repos', 'starred', 'Adds your GitHub stars to the Favorites tab (up to 500).')));
 
   root.append(group('grp-rel', 'Releases', og('grp-rel'),
-    toggle('Check latest releases on Refresh', 'releases', 'Watching tab only, includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. You can always check one repo from its ⋯ menu.')));
+    toggle('Check latest releases when checking Favorites', 'releases', 'Favorites tab only (same as the Check releases box there), includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. You can always check one repo from its ⋯ menu.')));
 
   const tok = h('input', { type: 'password', value: s.token, placeholder: 'ghp_… or github_pat_…', autocomplete: 'off',
     onchange: e => { s.token = e.target.value.trim(); save(); renderSyncStatus(); if (syncOn()) syncNow(); } });
@@ -995,7 +1054,12 @@ function doImport(text, msg) {
 }
 
 /* ---------- wiring ---------- */
+function renderFavTab() {
+  const ids = Object.keys(S.watch.badges).filter(id => !S.unstar[id] && (S.pinned[id] || S.watch.items.some(i => i.id === +id)));
+  $('tabFav').textContent = 'Favorites' + (ids.length ? ' (' + ids.length + ')' : '');
+}
 function renderAll(fromSync) {
+  renderFavTab();
   if (fromSync === true && tab === 'settings' && $('settingsBody').contains(document.activeElement)) { renderBanners(); return; }
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
   for (const t of ['feed', 'watch', 'hidden', 'settings']) $('v-' + t).classList.toggle('hide', t !== tab);
@@ -1006,7 +1070,7 @@ function renderAll(fromSync) {
   else renderSettings();
 }
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (t) { tab = t.dataset.t; openMore = null; renderAll(); window.scrollTo(0, 0); } });
-$('btnLookup').onclick = () => lookup(false);
+$('btnLookup').onclick = async () => { await lookup(false); if (S.settings.favWithLookup && watchItems().length) { await refreshWatch(); renderFeed(); } };
 $('btnMore').onclick = () => SR ? searchGH(true) : lookup(true);
 $('btnOnlyNew').onclick = () => { S.settings.onlyNew = !S.settings.onlyNew; save(); renderFeed(); };
 $('q').addEventListener('input', () => { if (!SR) renderFeed(); else { $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim()); } });
@@ -1022,6 +1086,9 @@ $('themeBtn').onclick = () => { const o = ['auto', 'dark', 'light']; S.settings.
 $('addUrl').addEventListener('input', () => $('addClr').classList.toggle('hide', !$('addUrl').value));
 $('addClr').onclick = () => { $('addUrl').value = ''; $('addClr').classList.add('hide'); $('addUrl').focus(); };
 $('btnWatch').onclick = refreshWatch;
+$('favView').onchange = e => { S.settings.favView = e.target.value; save(); renderWatch(); };
+$('favRel').onchange = e => { S.settings.releases = e.target.checked; save(); renderWatch(); };
+$('favLookup').onchange = e => { S.settings.favWithLookup = e.target.checked; save(); };
 $('btnAdd').onclick = addRepo;
 $('addUrl').addEventListener('keydown', e => { if (e.key === 'Enter') addRepo(); });
 applyTheme();
@@ -1030,7 +1097,7 @@ renderAll();
 if (syncOn()) syncNow();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && syncOn() && Date.now() - S.lastSync > 60e3) syncNow(); });
 if (S.settings.autoLookup && Date.now() - (S.lastLookup[S.settings.topic] || 0) > 30 * 60e3) lookup(false);
-window.KSU = { mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
+window.KSU = { activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.7.0</title>
+<title>KSU Watch 1.7.1</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -50,10 +50,11 @@ body.selecting .card{-webkit-user-select:none;user-select:none}
 .relline{font-size:13px;margin-top:6px;color:var(--rel);display:flex;flex-wrap:wrap;gap:4px 12px}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;color:#071222}
 .b-new{background:var(--new)}.b-upd{background:var(--upd)}.b-rel{background:var(--rel)}.b-arc{background:var(--dim)}
-.acts{display:flex;gap:8px;margin-top:10px}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts button{min-height:40px}
 .acts button{flex:1}
-.more{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.more button{flex:1 1 45%}
+.more{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.more button{flex:1 1 45%;min-height:40px;font-size:13.5px;background:none}
 .empty{text-align:center;color:var(--dim);padding:30px 10px}
 details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px}
 summary{padding:14px;font-weight:600;cursor:pointer;list-style:none}
@@ -115,11 +116,16 @@ body.selecting .card .acts{display:none}
 .dl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--rel);color:var(--rel);font-weight:600;font-size:14px;text-decoration:none}
 .inst{font-size:13px;margin-top:6px;color:var(--dim)}
 .b-ua{background:var(--acc);color:var(--onacc)}
-.xp{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.xp{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
 .xp .links{display:flex;flex-wrap:wrap;gap:0 6px;font-size:14px;margin-bottom:6px}
 .xp .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 .xp .links a:first-child{padding-left:0}
-.xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
+.xhead{display:flex;align-items:center;gap:8px;margin:-4px 0 2px}
+.xhead .kv{flex:1;margin:0}
+.xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px}
+.icons{display:flex;gap:2px;margin-right:-8px}
+button.ib{min-height:40px;min-width:40px;padding:0;border:0;background:none;color:var(--dim);border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+button.ib:active{background:var(--card2);color:var(--tx)}
 .qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .qchips .chip{font-size:12.5px;padding:0 11px;min-height:32px;line-height:30px;font-weight:500}
 .qchips .chip.on{font-weight:600}
@@ -184,14 +190,14 @@ nav button{white-space:nowrap}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.7.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.7.1 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -730,8 +736,12 @@ function card(it, ctx) {
 function expanded(it, ctx, r, ins) {
   const hasRel = r && !r.none;
   const x = h('div', { class: 'xp' },
-    h('div', { class: 'kv' }, it.c ? h('span', null, 'created ' + new Date(it.c).toLocaleDateString()) : null,
-      it.is ? h('span', null, it.is + ' open issues') : null, it.lic ? h('span', null, it.lic) : null),
+    h('div', { class: 'xhead' },
+      h('div', { class: 'kv' }, it.c ? h('span', null, 'created ' + new Date(it.c).toLocaleDateString()) : null,
+        it.is ? h('span', null, it.is + ' open issues') : null, it.lic ? h('span', null, it.lic) : null),
+      h('div', { class: 'icons' },
+        iconBtn('share', 'Share or copy link', () => shareLink(it)),
+        iconBtn('select', 'Select several', () => startSelect(it)))),
     h('div', { class: 'links' },
       h('a', { href: it.u, target: '_blank', rel: 'noopener' }, 'Repo'),
       h('a', { href: it.u + '/releases', target: '_blank', rel: 'noopener' }, 'Releases'),
@@ -744,9 +754,17 @@ function expanded(it, ctx, r, ins) {
       ins ? h('button', { class: 'sm', onclick: () => clearInstalled(it) }, 'Not installed') : null,
       ctx.name !== 'watch' ? h('button', { class: 'sm', onclick: () => hideRepo(it, true) }, 'Hide until next update') : null,
       ctx.name !== 'watch' ? h('button', { class: 'sm', onclick: () => blockOwner(it) }, 'Hide all from ' + it.o) : null,
-      h('button', { class: 'sm', onclick: () => shareLink(it) }, 'Share / copy link'),
-      h('button', { class: 'sm', onclick: () => startSelect(it) }, 'Select several')));
+    ));
   return x;
+}
+const ICONS = {
+  share: '<path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  select: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/>'
+};
+function iconBtn(name, label, fn) {
+  const b = h('button', { class: 'ib', 'aria-label': label, title: label, onclick: fn });
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  return b;
 }
 function toggleOpen(key) { openMore = openMore === key ? null : key; renderAll(); }
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.4.0</title>
+<title>KSU Watch 1.5.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -40,6 +40,9 @@ main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:90px}
 .banner .row{margin-top:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 170px}
 .card.pinned{border-left:3px solid var(--acc)}
+.card .name{padding-right:0}
+body.selecting .card .name{padding-right:32px}
+body.selecting .card{-webkit-user-select:none;user-select:none}
 .name{font-weight:600;word-break:break-word;font-size:16px}
 .name .own{color:var(--dim);font-weight:400}
 .desc{color:var(--desc);margin:6px 0;font-size:14px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -90,13 +93,38 @@ details.adv summary{padding:11px 14px;font-weight:500;font-size:14px}
 .tog input+span{margin-left:8px}
 label.tog{justify-content:flex-start}
 .ttag{color:var(--dim);opacity:.8;font-size:12px}
-details.notes{margin-top:6px;font-size:13px}
+details.notes{margin-top:6px;font-size:13px;background:none;border:0;border-radius:0}
 details.notes summary{padding:6px 0;font-weight:400;color:var(--rel);min-height:32px}
 details.notes summary::after{content:""}
 details.notes div{white-space:pre-wrap;color:var(--desc);word-break:break-word;max-height:260px;overflow:auto;border-left:2px solid var(--line);padding-left:8px}
 body.compact .desc{display:none}
 body.compact .card{padding:9px 12px;contain-intrinsic-size:auto 120px}
 body.compact .acts{margin-top:6px}
+.card{position:relative;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.card.sel{outline:2px solid var(--acc);outline-offset:-2px;background:var(--card2)}
+.card.open .desc{-webkit-line-clamp:unset;display:block}
+.card .cb{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:none}
+body.selecting .card .cb{display:block}
+.card.sel .cb{background:var(--acc);border-color:var(--acc)}
+body.selecting .card .acts{display:none}
+.dl{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:44px;border-radius:10px;background:var(--card2);border:1px solid var(--rel);color:var(--rel);font-weight:600;font-size:14px;text-decoration:none}
+.inst{font-size:13px;margin-top:6px;color:var(--dim)}
+.b-ua{background:var(--rel)}
+.xp{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.xp .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-bottom:10px}
+.xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
+.qchips{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+.qchips .chip{min-height:36px;font-size:13px;padding:4px 12px}
+.srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.srow .status{margin:0;flex:1;min-width:60%}
+.srow{margin:10px 0}
+#selbar{position:fixed;left:12px;right:12px;bottom:12px;max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r);padding:8px;display:none;align-items:center;gap:8px;z-index:10;box-shadow:0 4px 20px var(--shadow)}
+body.selecting #selbar{display:flex}
+body.selecting #undo{bottom:76px}
+.swipe-l{box-shadow:inset -4px 0 0 var(--bad)}
+.swipe-r{box-shadow:inset 4px 0 0 var(--upd)}
+nav button{white-space:nowrap}
+.cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--rel);color:var(--onacc);font-size:11px;font-weight:700;line-height:18px;vertical-align:1px}
 .hide{display:none!important}
 </style>
 </head>
@@ -126,15 +154,16 @@ body.compact .acts{margin-top:6px}
       <button class="grow" id="btnSearch">Search GitHub</button>
       <select id="scope" aria-label="Search scope"><option value="topic">in topic</option><option value="all">all GitHub</option></select>
     </div>
+    <div class="qchips" id="qchips"></div>
     <details id="adv" class="adv"><summary id="advSum">Advanced search</summary><div class="body" id="advBody"></div></details>
-    <div class="status" id="feedStatus"></div>
+    <div class="srow"><div class="status" id="feedStatus"></div><button class="sm hide" id="btnSeen">Mark all seen</button></div>
     <div id="feedList"></div>
     <button class="hide" id="btnMore" style="width:100%">Load more</button>
   </section>
   <section id="v-watch" class="hide">
     <div class="row">
       <button class="pri grow" id="btnWatch">Check for updates</button>
-      <select id="favView" aria-label="Show"><option value="all">All</option><option value="fav">Favorites only</option><option value="stars">GitHub stars only</option><option value="upd">Updated only</option></select>
+      <select id="favView" aria-label="Show"><option value="all">All</option><option value="fav">Favorites only</option><option value="stars">GitHub stars only</option><option value="upd">Updated only</option><option value="inst">Installed</option><option value="ua">Update available</option></select>
     </div>
     <div class="row" style="margin-top:8px;gap:16px">
       <label class="tog" style="padding:0;min-height:34px"><input type="checkbox" id="favRel"><span>Check releases</span></label>
@@ -144,18 +173,19 @@ body.compact .acts{margin-top:6px}
       <div class="inp"><input type="text" id="addUrl" placeholder="Add repo: owner/name or GitHub URL" autocomplete="off"><button class="clr hide" id="addClr" aria-label="Clear">✕</button></div>
       <button id="btnAdd">Add</button>
     </div>
-    <div class="status" id="watchStatus"></div>
+    <div class="srow"><div class="status" id="watchStatus"></div><button class="sm hide" id="btnWSeen">Mark all seen</button></div>
     <div id="watchList"></div>
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.4.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.5.0 · data from the GitHub API</div>
 </main>
+<div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -167,13 +197,15 @@ function defaults() {
     v: 1,
     settings: { topics: ['kernelsu'], topic: 'kernelsu', username: '', token: '', starred: false,
       releases: false, minStars: 0, hideArchived: true, forks: false, muted: [], perPage: 50,
-      onlyNew: false, exportToken: false, theme: 'auto', sort: 'updated', scope: 'topic', searchSort: 'best',
+      onlyNew: false, onlyFav: false, exportToken: false, theme: 'auto', sort: 'updated', scope: 'topic', searchSort: 'best',
       autoLookup: false, showTopics: false, sync: false,
       within: 0, lang: '', favView: 'all', favWithLookup: false,
-      allChip: false, relNotes: false, compact: false, topicTag: true },
+      allChip: false, relNotes: false, compact: false, topicTag: true,
+      swipe: false, relOnly: false, autoDead: false },
     hidden: {},   // repoId -> {n,u,at,until?}
     owners: {},   // ownerId -> {o,at}
     pinned: {},   // repoId -> slim repo
+    installed: {}, // repoId -> {tag, at, n}  version you have installed
     unstar: {},   // repoId -> {n,at}  (starred repos removed from Watching locally)
     seen: {},     // repoId -> {p,ls}  feed snapshot
     wseen: {},    // repoId -> {p,tag} watching snapshot
@@ -205,7 +237,7 @@ function migrate(s) {
   out.settings = Object.assign(defaults().settings, s.settings || {});
   if (!out.settings.topics.length) out.settings.topics = ['kernelsu'];
   if (!out.settings.topics.includes(out.settings.topic) && !(out.settings.topic === '__all' && out.settings.allChip)) out.settings.topic = out.settings.topics[0];
-  for (const k of ['hidden','owners','pinned','unstar','seen','wseen','rel','cache','lastLookup','mt','etags'])
+  for (const k of ['hidden','owners','pinned','installed','unstar','seen','wseen','rel','cache','lastLookup','mt','etags'])
     if (!out[k] || typeof out[k] !== 'object') out[k] = {};
   if (!out.watch || !Array.isArray(out.watch.items)) out.watch = { items: [], badges: {}, at: 0 };
   out.v = 1;
@@ -229,7 +261,8 @@ function changed() { S.changes++; save(); renderBanners(); }
 function slim(r) {
   return { id: r.id, n: r.full_name, o: r.owner ? r.owner.login : '', oid: r.owner ? r.owner.id : 0,
     d: r.description || '', s: r.stargazers_count || 0, l: r.language || '', p: r.pushed_at || r.updated_at || '',
-    a: !!r.archived, f: !!r.fork, u: r.html_url || ('https://github.com/' + r.full_name), t: r.topics || [] };
+    a: !!r.archived, f: !!r.fork, u: r.html_url || ('https://github.com/' + r.full_name), t: r.topics || [],
+    c: r.created_at || '', hp: r.homepage || '', is: r.open_issues_count || 0, lic: r.license && r.license.spdx_id && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : '' };
 }
 function byPushed(a, b) { return (b.p || '').localeCompare(a.p || ''); }
 function sortItems(items, how) {
@@ -249,7 +282,7 @@ function buildSearchQuery(text, scope, topic, forks, f) {
   return q;
 }
 function activeFilters(s) {
-  return (s.minStars > 0) + (s.within > 0) + !!s.lang + !!s.forks + !s.hideArchived + s.muted.length;
+  return (s.minStars > 0) + (s.within > 0) + !!s.lang + !!s.forks + !s.hideArchived + !!s.autoDead + !!s.relOnly + !!s.onlyFav + s.muted.length;
 }
 function isHidden(item, st) {
   const h = st.hidden[item.id];
@@ -265,7 +298,10 @@ function applyFilters(items, st, badges, query, onlyNew) {
   for (const it of items) {
     let drop = isHidden(it, st) || !!st.owners[it.oid] || (set.hideArchived && it.a) || (it.s < (set.minStars || 0))
       || (set.within > 0 && (!it.p || Date.now() - new Date(it.p).getTime() > set.within * 864e5))
-      || (!!set.lang && (it.l || '').toLowerCase() !== set.lang.toLowerCase());
+      || (!!set.lang && (it.l || '').toLowerCase() !== set.lang.toLowerCase())
+      || (set.autoDead && !st.pinned[it.id] && (!it.p || Date.now() - new Date(it.p).getTime() > 365 * 864e5))
+      || (set.relOnly && !(st.rel[it.id] && !st.rel[it.id].none))
+      || (set.onlyFav && !st.pinned[it.id]);
     if (!drop && muted.length) {
       const hay = (it.n + ' ' + it.d + ' ' + it.t.join(' ')).toLowerCase();
       drop = muted.some(w => muteRe(w).test(hay));
@@ -300,7 +336,7 @@ function pruneSeen(snap, now) {
 function mergeState(cur, inc) {
   inc = migrate(inc);
   const out = JSON.parse(JSON.stringify(cur));
-  for (const k of ['hidden','owners','pinned','unstar','rel']) out[k] = Object.assign({}, inc[k], cur[k]);
+  for (const k of ['hidden','owners','pinned','installed','unstar','rel']) out[k] = Object.assign({}, inc[k], cur[k]);
   for (const id in inc.seen) if (!out.seen[id] || (inc.seen[id].p || '') > (out.seen[id].p || '')) out.seen[id] = inc.seen[id];
   for (const id in inc.wseen) if (!out.wseen[id]) out.wseen[id] = inc.wseen[id];
   for (const t in inc.lastLookup) if (!out.lastLookup[t] || inc.lastLookup[t] > out.lastLookup[t]) out.lastLookup[t] = inc.lastLookup[t];
@@ -402,9 +438,9 @@ async function fetchRelease(item) {
 
 /* ---------- sync (private GitHub Gist, newest change wins) ---------- */
 const SYNC_FILE = 'ksu-watch-sync.json';
-const SYNC_MAPS = ['hidden', 'owners', 'pinned', 'unstar'];
+const SYNC_MAPS = ['hidden', 'owners', 'pinned', 'installed', 'unstar'];
 const SYNC_SET = ['topics', 'muted', 'minStars', 'hideArchived', 'forks', 'perPage', 'starred', 'username', 'releases',
-  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup', 'allChip', 'relNotes', 'compact', 'topicTag'];
+  'showTopics', 'autoLookup', 'sort', 'scope', 'searchSort', 'within', 'lang', 'favView', 'favWithLookup', 'allChip', 'relNotes', 'compact', 'topicTag', 'swipe', 'relOnly', 'autoDead', 'onlyFav'];
 let syncFails = 0, prevView = null, applyingSync = false, syncing = false, syncTimer = null, syncMsg = '', syncErr = false;
 function syncOn() { return !!(S && S.settings.sync && S.settings.token); }
 // flat view of everything that syncs; pinned compares existence only (refreshing repo data is not a user change)
@@ -600,52 +636,188 @@ function topicTags(it, ctx) {
   for (const t of it.t) if (tracked.includes(t) && !out.includes(t)) out.push(t);
   return out;
 }
+function instState(it) {
+  const ins = S.installed[it.id], r = S.rel[it.id];
+  if (!ins) return null;
+  return { tag: ins.tag, ua: !!(r && !r.none && r.tag && r.tag !== ins.tag) };
+}
+const cardData = new WeakMap();
 function card(it, ctx) {
   const pinned = !!S.pinned[it.id];
   const badges = ctx.badges && ctx.badges[it.id];
   const kinds = Array.isArray(badges) ? badges : badges ? [badges] : [];
-  const r = S.rel[it.id];
-  const key = ctx.name + ':' + it.id;
+  const r = S.rel[it.id], ins = instState(it);
+  const key = ctx.name + ':' + it.id, open = openMore === key;
   const [own, nm] = it.n.split('/');
-  const c = h('div', { class: 'card' + (pinned && ctx.name === 'watch' ? ' pinned' : '') },
+  const hasRel = r && !r.none;
+  const c = h('div', { class: 'card' + (pinned && ctx.name === 'watch' ? ' pinned' : '') + (open ? ' open' : '') + (sel.has(it.id) ? ' sel' : '') },
+    h('span', { class: 'cb', 'aria-hidden': 'true' }),
     h('div', { class: 'name' }, h('a', { href: it.u, target: '_blank', rel: 'noopener' }, h('span', { class: 'own' }, own + '/'), nm),
-      kinds.map(badgeEl), ctx.name === 'search' && S.pinned[it.id] ? h('span', { class: 'badge b-new' }, '★') : null, it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
+      ins && ins.ua ? h('span', { class: 'badge b-ua' }, 'UPDATE AVAILABLE') : null,
+      kinds.map(badgeEl), ctx.name === 'search' && pinned ? h('span', { class: 'badge b-new' }, '★') : null,
+      it.a ? h('span', { class: 'badge b-arc' }, 'ARCHIVED') : null),
     it.d ? h('div', { class: 'desc' }, it.d) : null,
     h('div', { class: 'meta' }, h('span', null, '★ ' + fmtNum(it.s)), it.l ? h('span', null, it.l) : null,
       h('span', null, 'pushed ' + ago(it.p)), it.f ? h('span', null, 'fork') : null,
       ctx.name === 'watch' && ctx.starred && ctx.starred.has(it.id) ? h('span', null, 'starred') : null,
-      S.settings.topicTag ? (tt => [tt.slice(0, 2).map(t => h('span', { class: 'ttag' }, '#' + t)), tt.length > 2 ? h('span', { class: 'ttag' }, '+' + (tt.length - 2)) : null].flat())(topicTags(it, ctx)) : null),
-    r && !r.none ? h('div', { class: 'relline' },
+      S.settings.topicTag ? (tt => [tt.slice(0, 2).map(t => h('span', { class: 'ttag' }, '#' + t)), tt.length > 2 ? h('span', { class: 'ttag' }, '+' + (tt.length - 2)) : null])(topicTags(it, ctx)) : null),
+    hasRel ? h('div', { class: 'relline' },
       h('a', { href: r.url, target: '_blank', rel: 'noopener', style: 'color:inherit' }, '🏷 ' + r.tag), h('span', null, ago(r.date)),
-      r.pre ? h('span', null, 'pre-release') : null,
-      r.zip ? h('a', { href: r.zip, target: '_blank', rel: 'noopener', style: 'color:inherit' }, '⬇ ' + (r.zipName || 'zip')) : null)
+      r.pre ? h('span', null, 'pre-release') : null)
       : r && r.none ? h('div', { class: 'relline', style: 'color:var(--dim)' }, 'No releases') : null,
-    S.settings.relNotes && r && r.notes ? h('details', { class: 'notes' }, h('summary', null, 'Release notes'), h('div', null, r.notes)) : null,
+    ins ? h('div', { class: 'inst' }, 'Installed: ' + ins.tag + (ins.ua ? ' → ' + r.tag + ' available' : ' · up to date')) : null,
+    hasRel && r.zip ? h('a', { class: 'dl', href: r.zip, target: '_blank', rel: 'noopener' }, '⬇ Download ' + r.tag) : null,
+    (S.settings.relNotes || open) && hasRel && r.notes ? h('details', { class: 'notes', open: open || null }, h('summary', null, 'Release notes'), h('div', null, r.notes)) : null,
     S.settings.showTopics && it.t.length ? h('div', { class: 'topics' }, it.t.slice(0, 12).map(t =>
       h('button', { onclick: () => addTopic(t, true) }, '#' + t))) : null);
   const acts = h('div', { class: 'acts' });
-  if (ctx.name !== 'watch') {
-    acts.append(h('button', { class: 'sm', onclick: () => hideRepo(it) }, '✕ Hide'),
-      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'));
-  } else {
-    acts.append(h('button', { class: 'sm', onclick: () => removeWatch(it, ctx) }, '✕ Remove'),
-      h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'));
-  }
-  acts.append(h('button', { class: 'sm', onclick: () => { openMore = openMore === key ? null : key; renderAll(); } }, '⋯'));
+  acts.append(ctx.name !== 'watch'
+      ? h('button', { class: 'sm', onclick: () => hideRepo(it) }, '✕ Hide')
+      : h('button', { class: 'sm', onclick: () => removeWatch(it, ctx) }, '✕ Remove'),
+    h('button', { class: 'sm', onclick: () => togglePin(it) }, pinned ? '★ Favorite' : '☆ Favorite'),
+    h('button', { class: 'sm', 'aria-expanded': String(open), onclick: () => toggleOpen(key) }, open ? '▴ Less' : '▾ More'));
   c.append(acts);
-  if (openMore === key) {
-    const m = h('div', { class: 'more' });
-    if (ctx.name !== 'watch') {
-      m.append(h('button', { class: 'sm', onclick: () => hideRepo(it, true) }, 'Hide until next update'),
-        h('button', { class: 'sm', onclick: () => blockOwner(it) }, 'Hide all from ' + it.o));
-    }
-    m.append(h('button', { class: 'sm', onclick: () => shareLink(it) }, 'Share / copy link'),
-      h('button', { class: 'sm', onclick: () => checkOneRelease(it) }, 'Check release'),
-      h('a', { href: it.u + '/releases', target: '_blank', rel: 'noopener' }, h('button', { class: 'sm', style: 'width:100%' }, 'Open releases')));
-    c.append(m);
-  }
+  if (open) c.append(expanded(it, ctx, r, ins));
+  cardData.set(c, { it, ctx, key });
   return c;
 }
+function expanded(it, ctx, r, ins) {
+  const hasRel = r && !r.none;
+  const x = h('div', { class: 'xp' },
+    h('div', { class: 'kv' }, it.c ? h('span', null, 'created ' + new Date(it.c).toLocaleDateString()) : null,
+      it.is ? h('span', null, it.is + ' open issues') : null, it.lic ? h('span', null, it.lic) : null),
+    h('div', { class: 'links' },
+      h('a', { href: it.u, target: '_blank', rel: 'noopener' }, 'Repo'),
+      h('a', { href: it.u + '/releases', target: '_blank', rel: 'noopener' }, 'Releases'),
+      h('a', { href: it.u + '#readme', target: '_blank', rel: 'noopener' }, 'Readme'),
+      h('a', { href: it.u + '/issues', target: '_blank', rel: 'noopener' }, 'Issues'),
+      it.hp && /^https?:\/\//.test(it.hp) ? h('a', { href: it.hp, target: '_blank', rel: 'noopener' }, 'Website') : null),
+    h('div', { class: 'more' },
+      hasRel ? h('button', { class: 'sm', onclick: () => markInstalled(it) }, ins && !ins.ua ? '✓ Installed ' + r.tag : 'I installed ' + r.tag)
+        : h('button', { class: 'sm', onclick: () => checkOneRelease(it, true) }, r && r.none ? 'Re-check release' : 'Check release'),
+      ins ? h('button', { class: 'sm', onclick: () => clearInstalled(it) }, 'Not installed') : null,
+      ctx.name !== 'watch' ? h('button', { class: 'sm', onclick: () => hideRepo(it, true) }, 'Hide until next update') : null,
+      ctx.name !== 'watch' ? h('button', { class: 'sm', onclick: () => blockOwner(it) }, 'Hide all from ' + it.o) : null,
+      h('button', { class: 'sm', onclick: () => shareLink(it) }, 'Share / copy link'),
+      h('button', { class: 'sm', onclick: () => startSelect(it) }, 'Select several')));
+  return x;
+}
+function toggleOpen(key) { openMore = openMore === key ? null : key; renderAll(); }
+
+/* ---------- installed versions ---------- */
+function markInstalled(it) {
+  const r = S.rel[it.id]; if (!r || r.none) return;
+  const undo = snapshot(['installed', 'pinned']);
+  S.installed[it.id] = { tag: r.tag, at: Date.now(), n: it.n };
+  if (!S.pinned[it.id]) { S.pinned[it.id] = it; delete S.unstar[it.id]; }
+  changed(); renderAll();
+  showUndo('Marked ' + r.tag + ' as installed (added to Favorites)', undo);
+}
+function clearInstalled(it) {
+  const undo = snapshot(['installed']);
+  delete S.installed[it.id]; changed(); renderAll();
+  showUndo('Removed installed version for ' + it.n, undo);
+}
+function updatesAvailable() {
+  return Object.keys(S.installed).filter(id => { const r = S.rel[id]; return r && !r.none && r.tag && r.tag !== S.installed[id].tag; });
+}
+
+/* ---------- selection (long-press) & swipe ---------- */
+const sel = new Map(); // id -> {it, ctx}
+let selecting = false;
+// update in place (no re-render) so the card under the finger keeps receiving the touch
+function startSelect(it) {
+  selecting = true; sel.clear();
+  const c = [...document.querySelectorAll('.card')].find(el => cardData.get(el) && cardData.get(el).it.id === it.id);
+  if (c) { sel.set(it.id, cardData.get(c)); c.classList.add('sel'); }
+  renderSel();
+  if (openMore) { openMore = null; renderAll(); }
+}
+function endSelect() { selecting = false; sel.clear(); renderSel(); renderAll(); }
+function renderSel() {
+  document.body.classList.toggle('selecting', selecting);
+  $('selTxt').textContent = sel.size + ' selected';
+  const watch = tab === 'watch';
+  $('selHide').textContent = watch ? '✕ Remove' : '✕ Hide';
+  const allFav = sel.size && [...sel.values()].every(v => S.pinned[v.it.id]);
+  $('selFav').textContent = allFav ? '★ Unfavorite' : '☆ Favorite';
+  $('selFav').disabled = $('selHide').disabled = !sel.size;
+}
+function bulk(kind) {
+  if (!sel.size) return;
+  const undo = snapshot(['hidden', 'pinned', 'unstar']);
+  const vals = [...sel.values()], n = vals.length;
+  if (kind === 'fav') {
+    const allFav = vals.every(v => S.pinned[v.it.id]);
+    for (const { it } of vals) { if (allFav) delete S.pinned[it.id]; else { S.pinned[it.id] = it; delete S.unstar[it.id]; } }
+    showUndo((allFav ? 'Removed ' : 'Added ') + n + (allFav ? ' from' : ' to') + ' Favorites', undo);
+  } else {
+    for (const { it, ctx } of vals) {
+      if (ctx.name === 'watch') { delete S.pinned[it.id]; if (ctx.starred && ctx.starred.has(it.id)) S.unstar[it.id] = { n: it.n, u: it.u, at: Date.now() }; }
+      else S.hidden[it.id] = { n: it.n, u: it.u, at: Date.now() };
+    }
+    showUndo((tab === 'watch' ? 'Removed ' : 'Hidden: ') + n + ' repos', undo);
+  }
+  changed(); selecting = false; sel.clear(); renderSel(); renderAll();
+}
+function wireCards(list) {
+  let st = null, lp = null, swiped = false, lpFired = false;
+  const cardOf = e => e.target.closest('.card');
+  const interactive = e => e.target.closest('a,button,input,select,summary,textarea,.topics,.xp,details.notes');
+  list.addEventListener('touchstart', e => {
+    const c = cardOf(e); if (!c || e.touches.length > 1) return;
+    const t = e.touches[0]; st = { c, x: t.clientX, y: t.clientY, dx: 0, lock: '' }; swiped = false; lpFired = false;
+    clearTimeout(lp);
+    if (!selecting && !interactive(e)) lp = setTimeout(() => {
+      lpFired = true; st = null; const d = cardData.get(c); if (d) { if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} startSelect(d.it); }
+    }, 500);
+  }, { passive: true });
+  list.addEventListener('touchmove', e => {
+    if (!st) return;
+    const t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(lp);
+    if (!S.settings.swipe || selecting) return;
+    if (!st.lock) st.lock = Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6 ? 'x' : Math.abs(dy) > 14 ? 'y' : '';
+    if (st.lock !== 'x') return;
+    st.dx = dx; st.c.style.transform = 'translateX(' + dx + 'px)';
+    st.c.classList.toggle('swipe-l', dx < -90); st.c.classList.toggle('swipe-r', dx > 90);
+  }, { passive: true });
+  const end = () => {
+    clearTimeout(lp);
+    if (lpFired) setTimeout(() => { lpFired = false; }, 450);
+    if (!st) return;
+    const { c, dx } = st; st = null;
+    c.style.transform = ''; c.classList.remove('swipe-l', 'swipe-r');
+    if (Math.abs(dx) < 90) return;
+    swiped = true;
+    const d = cardData.get(c); if (!d) return;
+    if (dx < 0) { if (d.ctx.name === 'watch') removeWatch(d.it, d.ctx); else hideRepo(d.it); }
+    else togglePin(d.it);
+  };
+  list.addEventListener('touchend', end); list.addEventListener('touchcancel', end);
+  list.addEventListener('contextmenu', e => { if (cardOf(e) && (lpFired || selecting)) e.preventDefault(); });
+  list.addEventListener('click', e => {
+    const c = cardOf(e); if (!c) return;
+    if (swiped || lpFired) { swiped = lpFired = false; e.preventDefault(); return; }
+    const d = cardData.get(c); if (!d) return;
+    if (selecting) {
+      e.preventDefault();
+      if (sel.has(d.it.id)) sel.delete(d.it.id); else sel.set(d.it.id, d);
+      c.classList.toggle('sel', sel.has(d.it.id)); renderSel();
+      return;
+    }
+    if (interactive(e) || (window.getSelection && String(window.getSelection()).length)) return;
+    toggleOpen(d.key);
+  });
+}
+
+/* ---------- mark seen ---------- */
+function markFeedSeen() {
+  const topics = isAll() ? S.settings.topics : [S.settings.topic];
+  for (const t of topics) if (S.cache[t]) S.cache[t].badges = {};
+  save(true); renderFeed(); showUndo('Badges cleared', () => {});
+}
+function markWatchSeen() { S.watch.badges = {}; save(true); renderAll(); showUndo('Badges cleared', () => {}); }
 
 /* ---------- feed ---------- */
 const ALL = '__all';
@@ -688,6 +860,8 @@ function renderFeed() {
   $('sort').options[3].hidden = !SR; $('sort').options[3].disabled = !SR;
   const list = $('feedList'); list.replaceChildren();
   if (feedErr) list.append(h('div', { class: 'banner err' }, feedErr));
+  renderChips();
+  $('btnSeen').classList.add('hide');
   if (SR) return renderSearch(list);
   const c = topicCache();
   if (!c) {
@@ -699,6 +873,7 @@ function renderFeed() {
   const { shown: raw, filtered } = applyFilters(c.items, S, c.badges, qv, onlyNew);
   const shown = sortItems(raw, S.settings.sort);
   const nb = c.items.filter(i => c.badges[i.id] && !isHidden(i, S) && !S.owners[i.oid]).length;
+  $('btnSeen').classList.toggle('hide', !nb || busy);
   $('feedStatus').textContent = 'Showing ' + shown.length + ' · ' + filtered + ' filtered · ' + nb + ' new/updated · looked up ' + ago(new Date(c.at).toISOString()) +
     (c.incomplete ? ' · GitHub returned partial results' : '');
   if (c.firstRun) list.append(h('div', { class: 'banner' }, (c.all ? 'First lookup for these topics' : 'First lookup for this topic') + ': everything is recorded now, and NEW/UPDATED badges will start from your next lookup.'));
@@ -710,6 +885,35 @@ function renderFeed() {
   $('btnMore').classList.toggle('hide', !!c.done || busy);
 }
 const WITHIN = [[0, 'Any time'], [1, 'Last 24 hours'], [7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 3 months'], [365, 'Last year']];
+let relScan = '';
+function renderChips() {
+  const s = S.settings, q = $('qchips'); q.replaceChildren();
+  const chip = (label, on, fn) => q.append(h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: fn }, label));
+  const after = () => { save(); renderFeed(); if (SR) searchGH(false, SR.q); };
+  chip('Updated today', s.within === 1, () => { s.within = s.within === 1 ? 0 : 1; after(); });
+  chip('This week', s.within === 7, () => { s.within = s.within === 7 ? 0 : 7; after(); });
+  chip('★ 10+', s.minStars === 10, () => { s.minStars = s.minStars === 10 ? 0 : 10; after(); });
+  chip(relScan || 'Has releases', s.relOnly, () => { s.relOnly = !s.relOnly; save(); renderFeed(); if (s.relOnly) scanReleases(); });
+  chip('Favorites', s.onlyFav, () => { s.onlyFav = !s.onlyFav; save(); renderFeed(); });
+}
+// "Has releases": the feed API has no release info, so check unknown repos in the current list (cheap repeats via ETag)
+async function scanReleases() {
+  if (relScan) return;
+  const base = SR ? SR.items : ((topicCache() || {}).items || []);
+  const s = S.settings, keep = s.relOnly; s.relOnly = false;
+  const todo = applyFilters(base, S, null, '', false).shown.filter(it => !S.rel[it.id]).slice(0, 30);
+  s.relOnly = keep;
+  let i = 0;
+  try {
+    for (const it of todo) {
+      if (!S.settings.relOnly) break;
+      relScan = 'Checking releases ' + (++i) + '/' + todo.length; renderChips();
+      S.rel[it.id] = await fetchRelease(it);
+      if (i % 5 === 0) renderFeed();
+    }
+  } catch (e) { feedErr = e.message; }
+  relScan = ''; save(true); renderFeed();
+}
 function renderAdv() {
   const s = S.settings, n = activeFilters(s);
   $('advSum').textContent = 'Advanced search' + (n ? ' · ' + n + ' active' : '');
@@ -738,13 +942,14 @@ function renderAdv() {
       h('div', null, h('label', { class: 'l hint' }, 'Search scope'),
         h('select', { onchange: e => { s.scope = e.target.value; save(); renderFeed(); if (SR) searchGH(false, SR.q); } },
           h('option', { value: 'topic', selected: s.scope === 'topic' }, 'In #' + searchTopic()), h('option', { value: 'all', selected: s.scope === 'all' }, 'All GitHub')))),
-    h('div', { style: 'margin-top:8px' }, chk('Show archived repos', 'hideArchived', true), chk('Include forks', 'forks')),
+    h('div', { style: 'margin-top:8px' }, chk('Show archived repos', 'hideArchived', true), chk('Include forks', 'forks'),
+      chk('Hide repos with no push for over a year (favorites kept)', 'autoDead')),
     h('div', { class: 'field', style: 'margin:8px 0 0' }, h('label', { class: 'l hint' }, 'Muted words'),
       s.muted.length ? h('div', null, s.muted.map(w => h('span', { class: 'tag' }, w,
         h('button', { class: 'sm', onclick: () => { s.muted = s.muted.filter(x => x !== w); changed(); after(); } }, '✕')))) : null,
       h('div', { class: 'row' }, h('div', { class: 'grow' }, muteIn), h('button', { onclick: addMute }, 'Mute'))),
     h('div', { class: 'row', style: 'margin-top:10px' },
-      h('button', { class: 'sm', onclick: () => { s.minStars = 0; s.within = 0; s.lang = ''; s.forks = false; s.hideArchived = true; after(); } }, 'Reset filters'),
+      h('button', { class: 'sm', onclick: () => { s.minStars = 0; s.within = 0; s.lang = ''; s.forks = false; s.hideArchived = true; s.autoDead = false; s.relOnly = false; after(); } }, 'Reset filters'),
       h('span', { class: 'hint grow' }, 'Applies to the feed and to GitHub search. Muted words are kept when you reset.')));
 }
 let showFilteredSearch = false;
@@ -886,11 +1091,14 @@ function renderWatch() {
   const s = S.settings;
   $('favView').value = s.favView; $('favRel').checked = !!s.releases; $('favLookup').checked = !!s.favWithLookup;
   const items = all.filter(it => s.favView === 'fav' ? !!S.pinned[it.id] : s.favView === 'stars' ? starred.has(it.id)
-    : s.favView === 'upd' ? !!S.watch.badges[it.id] : true);
+    : s.favView === 'upd' ? !!S.watch.badges[it.id] : s.favView === 'inst' ? !!S.installed[it.id]
+    : s.favView === 'ua' ? !!(instState(it) || {}).ua : true);
+  const ua = all.filter(it => (instState(it) || {}).ua);
+  $('btnWSeen').classList.toggle('hide', !Object.keys(S.watch.badges).length || busy);
   $('watchStatus').textContent = items.length + (items.length !== all.length ? ' of ' + all.length : '') + ' repos' +
-    ' · ' + Object.keys(S.watch.badges).filter(id => all.some(i => i.id === +id)).length + ' updated' + (S.watch.at ? ' · checked ' + ago(new Date(S.watch.at).toISOString()) : '') +
+    ' · ' + Object.keys(S.watch.badges).filter(id => all.some(i => i.id === +id)).length + ' updated' + (ua.length ? ' · ' + ua.length + ' update' + (ua.length > 1 ? 's' : '') + ' available' : '') + (S.watch.at ? ' · checked ' + ago(new Date(S.watch.at).toISOString()) : '') +
     (s.starred && s.username ? ' · stars of ' + s.username : '') + (watchNote ? ' · ' + watchNote : '');
-  if (!items.length && all.length) list.append(h('div', { class: 'empty' }, s.favView === 'upd' ? 'No updates since the last check.' : 'Nothing in this view.'));
+  if (!items.length && all.length) list.append(h('div', { class: 'empty' }, s.favView === 'upd' ? 'No updates since the last check.' : s.favView === 'ua' ? 'Everything you installed is up to date.' : s.favView === 'inst' ? 'No installed versions yet. Open a card (▾ More) and tap “I installed…”.' : 'Nothing in this view.'));
   if (!all.length) {
     list.append(h('div', { class: 'empty' }, 'Nothing here yet. Tap ☆ Favorite on any repo in the Feed or search, add one above, or turn on your GitHub stars in Settings → Favorites.'));
     return;
@@ -933,8 +1141,9 @@ async function refreshWatch() {
       if (b.length) badges[it.id] = b;
     }
     // 4) releases
-    if (s.releases) {
-      const need = items.filter(it => !S.rel[it.id] || S.rel[it.id].p !== it.p);
+    if (s.releases || Object.keys(S.installed).length) {
+      const need = items.filter(it => S.installed[it.id] || (s.releases && (!S.rel[it.id] || S.rel[it.id].p !== it.p)));
+      need.sort((a, b) => !!S.installed[b.id] - !!S.installed[a.id]);
       const todo = need.slice(0, MAX_REL_CHECKS);
       let i = 0;
       for (const it of todo) {
@@ -991,8 +1200,8 @@ function removeWatch(it, ctx) {
   changed(); renderAll();
   showUndo('Removed from Favorites: ' + it.n, undo);
 }
-async function checkOneRelease(it) {
-  openMore = null;
+async function checkOneRelease(it, keepOpen) {
+  if (!keepOpen) openMore = null;
   try { S.rel[it.id] = await fetchRelease(it); save(); }
   catch (e) { if (tab === 'feed') feedErr = e.message; else watchErr = e.message; }
   renderAll();
@@ -1060,6 +1269,7 @@ function renderSettings() {
     toggle('Show all topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
     toggle('"All topics" feed', 'allChip', 'Adds an All topics chip that merges every topic into one list. Lookup there checks each topic in turn.'),
     toggle('Compact cards', 'compact', 'Hides descriptions so more repos fit on screen.'),
+    toggle('Swipe actions on cards', 'swipe', 'Swipe a card left to hide it (or remove it in Favorites), right to favorite it. Long-press always starts selecting several.'),
     toggle('Auto lookup when opened', 'autoLookup', 'Runs Lookup on open if the last one was over 30 minutes ago.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'Results per page'),
       h('select', { style: 'width:100%',
@@ -1145,8 +1355,8 @@ function doImport(text, msg) {
 
 /* ---------- wiring ---------- */
 function renderFavTab() {
-  const ids = Object.keys(S.watch.badges).filter(id => !S.unstar[id] && (S.pinned[id] || S.watch.items.some(i => i.id === +id)));
-  $('tabFav').textContent = 'Favorites' + (ids.length ? ' (' + ids.length + ')' : '');
+  const ids = [...new Set([...Object.keys(S.watch.badges).filter(id => !S.unstar[id] && (S.pinned[id] || S.watch.items.some(i => i.id === +id))), ...updatesAvailable()])];
+  $('tabFav').replaceChildren('Favorites', ids.length ? h('span', { class: 'cnt' }, String(ids.length)) : '');
 }
 function renderAll(fromSync) {
   document.body.classList.toggle('compact', !!S.settings.compact);
@@ -1160,7 +1370,7 @@ function renderAll(fromSync) {
   else if (tab === 'hidden') renderHidden();
   else renderSettings();
 }
-$('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (t) { tab = t.dataset.t; openMore = null; renderAll(); window.scrollTo(0, 0); } });
+$('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (t) { if (selecting) { selecting = false; sel.clear(); renderSel(); } tab = t.dataset.t; openMore = null; renderAll(); window.scrollTo(0, 0); } });
 $('btnLookup').onclick = async () => { await lookup(false); if (S.settings.favWithLookup && watchItems().length) { await refreshWatch(); renderFeed(); } };
 $('btnMore').onclick = () => SR ? searchGH(true) : lookup(true);
 $('btnOnlyNew').onclick = () => { S.settings.onlyNew = !S.settings.onlyNew; save(); renderFeed(); };
@@ -1178,6 +1388,13 @@ $('themeBtn').onclick = () => { const o = ['auto', 'dark', 'light']; S.settings.
 $('addUrl').addEventListener('input', () => $('addClr').classList.toggle('hide', !$('addUrl').value));
 $('addClr').onclick = () => { $('addUrl').value = ''; $('addClr').classList.add('hide'); $('addUrl').focus(); };
 $('btnWatch').onclick = refreshWatch;
+$('btnSeen').onclick = markFeedSeen;
+$('btnWSeen').onclick = markWatchSeen;
+$('selFav').onclick = () => bulk('fav');
+$('selHide').onclick = () => bulk('hide');
+$('selX').onclick = endSelect;
+wireCards($('feedList')); wireCards($('watchList'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && selecting) endSelect(); });
 $('favView').onchange = e => { S.settings.favView = e.target.value; save(); renderWatch(); };
 $('favRel').onchange = e => { S.settings.releases = e.target.checked; save(); renderWatch(); };
 $('favLookup').onchange = e => { S.settings.favWithLookup = e.target.checked; save(); };
@@ -1194,7 +1411,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('online', () => { if (syncOn()) { syncFails = 0; syncNow(); } });
 if (S.settings.autoLookup && Date.now() - Math.min(...(isAll() ? S.settings.topics : [S.settings.topic]).map(t => S.lastLookup[t] || 0)) > 30 * 60e3) lookup(false);
-window.KSU = { topicTags, muteRe, cleanNotes, topicCache, lookup, refreshWatch, activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
+window.KSU = { instState, updatesAvailable, markInstalled, bulk, startSelect, get sel() { return sel; }, topicTags, muteRe, cleanNotes, topicCache, lookup, refreshWatch, activeFilters, mergeSync, payload, syncNow, sortItems, buildSearchQuery, get SR() { return SR; }, applyFilters, diffSnapshot, mergeState, parseRepo, slim, isHidden, get S() { return S; } };
 </script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.6.1</title>
+<title>KSU Watch 1.7.0</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -31,8 +31,9 @@ nav button.on{color:var(--tx);border-bottom-color:var(--acc)}
 main{padding:12px;max-width:760px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.chip{white-space:nowrap;border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips:empty{display:none}
+.chip{white-space:nowrap;border-radius:999px;padding:0 13px;min-height:36px;font-size:13.5px;flex:none}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .status{font-size:13px;color:var(--dim);margin:10px 0}
 .banner{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--upd);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-size:14px}
@@ -89,6 +90,9 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padd
 :root[data-theme=light] .b-upd{background:#f2c94c}
 :root[data-theme=light] .b-arc{background:#aab2bf}
 details.adv{margin:8px 0 0}
+details.adv:not([open]){display:none}
+details.adv>summary{display:none}
+details.adv>.body{padding-top:14px}
 details.adv summary{padding:12px 14px;font-weight:500;font-size:14px;min-height:44px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid2 select,.grid2 input:not([type=checkbox]){width:100%}
@@ -116,8 +120,9 @@ body.selecting .card .acts{display:none}
 .xp .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 .xp .links a:first-child{padding-left:0}
 .xp .kv{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
-.qchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px}
-.qchips .chip{font-size:13px;padding:4px 8px;min-height:40px;white-space:normal;line-height:1.2;text-align:center}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qchips .chip{font-size:12.5px;padding:0 11px;min-height:32px;line-height:30px;font-weight:500}
+.qchips .chip.on{font-weight:600}
 .srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .srow .status{margin:0;flex:1;min-width:60%}
 #selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:var(--card2);border:1px solid var(--acc);border-radius:var(--r);padding:8px;display:none;align-items:center;gap:8px;z-index:10;box-shadow:0 4px 20px var(--shadow)}
@@ -144,13 +149,12 @@ nav button{white-space:nowrap}
   <div id="banners"></div>
   <section id="v-feed">
     <div class="chips" id="topics"></div>
-    <div class="row">
+    <div class="row" style="flex-wrap:nowrap">
       <button class="pri grow" id="btnLookup">Lookup</button>
-      <button id="btnOnlyNew" class="sm" aria-pressed="false">New &amp; updated only</button>
+      <select id="sort" aria-label="Sort"><option value="updated">Sort: Updated</option><option value="stars">Sort: Stars</option><option value="name">Sort: Name</option><option value="best">Sort: Best match</option></select>
     </div>
     <div class="sbar">
       <div class="inp"><input type="text" id="q" placeholder="Filter or search…" autocomplete="off" enterkeyhint="search"><button class="clr hide" id="qClr" aria-label="Clear">✕</button></div>
-      <select id="sort" aria-label="Sort"><option value="updated">Updated</option><option value="stars">Stars</option><option value="name">Name</option><option value="best">Best match</option></select>
     </div>
     <div class="sbar hide" id="searchRow">
       <button class="grow" id="btnSearch">Search GitHub</button>
@@ -180,14 +184,14 @@ nav button{white-space:nowrap}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.6.1 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.7.0 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button class="sm" id="selFav">☆ Favorite</button><button class="sm" id="selHide">✕ Hide</button><button class="sm" id="selX" aria-label="Cancel">Cancel</button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.6.1';
+const VERSION = '1.7.0';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_STAR_PAGES = 5;
@@ -883,7 +887,7 @@ function searchTopic() { return curTopic() || S.settings.topics[0]; }
 function curTopic() { return isAll() ? '' : S.settings.topic; }
 function renderTopics() {
   const t = $('topics'); t.replaceChildren();
-  const tps = S.settings.allChip && S.settings.topics.length > 1 ? [ALL, ...S.settings.topics] : S.settings.topics;
+  const tps = S.settings.topics.length < 2 ? [] : S.settings.allChip ? [ALL, ...S.settings.topics] : S.settings.topics;
   for (const tp of tps)
     t.append(h('button', { class: 'chip' + (tp === S.settings.topic ? ' on' : ''), onclick: () => { S.settings.topic = tp; SR = null; $('q').value = ''; feedErr = ''; save(); renderAll(); } }, tp === ALL ? 'All topics' : '#' + tp));
 }
@@ -892,9 +896,7 @@ function renderFeed() {
   renderTopics();
   renderAdv();
   const onlyNew = S.settings.onlyNew, qv = $('q').value;
-  $('btnOnlyNew').classList.toggle('pri', onlyNew);
-  $('btnOnlyNew').setAttribute('aria-pressed', onlyNew);
-  $('btnLookup').textContent = busy && !SR ? 'Looking up…' : 'Lookup';
+  $('btnLookup').textContent = busy && !SR ? 'Looking up…' : 'Lookup' + (S.settings.topics.length < 2 ? ' #' + S.settings.topic : '');
   $('btnLookup').disabled = busy;
   $('qClr').classList.toggle('hide', !qv);
   const typed = qv.trim();
@@ -935,13 +937,16 @@ const WITHIN = [[0, 'Any time'], [1, 'Last 24 hours'], [7, 'Last 7 days'], [30, 
 let relScan = '';
 function renderChips() {
   const s = S.settings, q = $('qchips'); q.replaceChildren();
-  const chip = (label, on, fn) => q.append(h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: fn }, label));
+  const chip = (label, on, fn, id) => q.append(h('button', { id, class: 'chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: fn }, label));
+  if (!SR) chip('New & updated', !!s.onlyNew, () => { s.onlyNew = !s.onlyNew; save(); renderFeed(); }, 'btnOnlyNew');
   const after = () => { save(); renderFeed(); if (SR) searchGH(false, SR.q); };
-  chip('Updated today', s.within === 1, () => { s.within = s.within === 1 ? 0 : 1; after(); });
+  chip('Today', s.within === 1, () => { s.within = s.within === 1 ? 0 : 1; after(); });
   chip('This week', s.within === 7, () => { s.within = s.within === 7 ? 0 : 7; after(); });
   chip('★ 10+', s.minStars === 10, () => { s.minStars = s.minStars === 10 ? 0 : 10; after(); });
   chip(relScan || 'Has releases', s.relOnly, () => { s.relOnly = !s.relOnly; save(); renderFeed(); if (s.relOnly) scanReleases(); });
   chip('Favorites', s.onlyFav, () => { s.onlyFav = !s.onlyFav; save(); renderFeed(); });
+  const n = activeFilters(s), open = $('adv').open;
+  chip((open ? '▴ ' : '▾ ') + 'Filters' + (n ? ' · ' + n : ''), open || n > 0, () => { $('adv').open = !$('adv').open; renderChips(); }, 'advChip');
 }
 // "Has releases": the feed API has no release info, so check unknown repos in the current list (cheap repeats via ETag)
 async function scanReleases() {
@@ -1064,7 +1069,7 @@ function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && (!mq || mq.matches));
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0f1115' : '#f4f6f9';
-  $('themeBtn').textContent = t === 'auto' ? '◐ Auto' : dark ? '☾ Dark' : '☀ Light';
+  $('themeBtn').textContent = t === 'auto' ? 'Theme: Auto' : dark ? '☾ Dark' : '☀ Light';
 }
 if (mq) (mq.addEventListener ? mq.addEventListener('change', applyTheme) : mq.addListener(applyTheme));
 async function fetchTopicPage(topic, page) {
@@ -1275,7 +1280,7 @@ function renderHidden() {
   sec('Hidden authors', Object.entries(S.owners), k => delete S.owners[k], v => v.o);
   sec('GitHub stars removed from Favorites', Object.entries(S.unstar), k => delete S.unstar[k], v => v.n);
   root.append(h('div', { class: 'sec' }, 'Muted words (' + S.settings.muted.length + ')'),
-    h('div', { class: 'hint' }, 'Edit on the Feed tab → Advanced search. Repos whose name, description or topics contain these are hidden.'));
+    h('div', { class: 'hint' }, 'Edit on the Feed tab → ▾ Filters. Repos whose name, description or topics contain these are hidden.'));
 }
 
 /* ---------- settings ---------- */
@@ -1314,7 +1319,7 @@ function renderSettings() {
     h('div', { class: 'hint' }, 'Topics are GitHub tags, e.g. kernelsu, magisk-module, apatch, ksu-module.')));
 
   root.append(group('grp-filters', 'Feed', og('grp-filters'),
-    h('div', { class: 'hint', style: 'margin-bottom:8px' }, 'Search filters (stars, date, language, forks, archived, muted words) are on the Feed tab under Advanced search.'),
+    h('div', { class: 'hint', style: 'margin-bottom:8px' }, 'Search filters (stars, date, language, forks, archived, muted words) are on the Feed tab under ▾ Filters.'),
     toggle('Show source topic on cards', 'topicTag', 'A small #topic label showing which of your topics the repo came from.'),
     toggle('Show all topic tags on cards', 'showTopics', 'Tap a tag to add it as a topic and switch to it.'),
     toggle('"All topics" feed', 'allChip', 'Adds an All topics chip that merges every topic into one list. Lookup there checks each topic in turn.'),
@@ -1424,7 +1429,6 @@ function renderAll(fromSync) {
 $('tabs').addEventListener('click', e => { const t = e.target.closest('button'); if (t) { if (selecting) { selecting = false; sel.clear(); renderSel(); } tab = t.dataset.t; openMore = null; renderAll(); window.scrollTo(0, 0); } });
 $('btnLookup').onclick = async () => { await lookup(false); if (S.settings.favWithLookup && watchItems().length) { await refreshWatch(); renderFeed(); } };
 $('btnMore').onclick = () => SR ? searchGH(true) : lookup(true);
-$('btnOnlyNew').onclick = () => { S.settings.onlyNew = !S.settings.onlyNew; save(); renderFeed(); };
 let qTimer = null;
 $('q').addEventListener('input', () => {
   $('qClr').classList.toggle('hide', !$('q').value); $('searchRow').classList.toggle('hide', !$('q').value.trim());

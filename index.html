@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f1115">
-<title>KSU Watch 1.9.0</title>
+<title>KSU Watch 1.9.1</title>
 <style>
 :root{--bg:#0f1115;--card:#171a21;--card2:#1e222b;--line:#2a2f3a;--tx:#e6e8ec;--dim:#9aa3b2;--desc:#c9ced8;--acc:#4ea1ff;--onacc:#071222;--new:#2ecc71;--upd:#f0b429;--rel:#c38bff;--bad:#ff6b6b;--shadow:#0008;--r:12px;color-scheme:dark}
 :root[data-theme=light]{--bg:#f4f6f9;--card:#fff;--card2:#eceff4;--line:#d5dae2;--tx:#1a1d23;--dim:#5b6372;--desc:#383e49;--acc:#0969da;--onacc:#fff;--new:#2da44e;--upd:#d4a015;--rel:#8250df;--bad:#cf222e;--shadow:#0002;color-scheme:light}
@@ -234,14 +234,14 @@ html.ptr-on,html.ptr-on body{overscroll-behavior-y:contain}
   </section>
   <section id="v-hidden" class="hide"><div id="hiddenList"></div></section>
   <section id="v-settings" class="hide"><div id="settingsBody"></div></section>
-  <div class="foot">KSU Watch v1.9.0 · data from the GitHub API</div>
+  <div class="foot">KSU Watch v1.9.1 · data from the GitHub API</div>
 </main>
 <div id="selbar"><span class="grow" id="selTxt" style="padding-left:6px"></span><button id="selFav"></button><button id="selHide"></button><button id="selX"></button></div>
 <div id="undo"><span class="grow" id="undoTxt"></span><button class="sm" id="undoBtn">Undo</button></div>
 
 <script>
 'use strict';
-const VERSION = '1.9.0';
+const VERSION = '1.9.1';
 const KEY = 'ksuwatch';
 const API = 'https://api.github.com';
 const MIN_VISIBLE = 15, MAX_AUTO_PAGES = 3, MAX_REL_CHECKS = 20, MAX_REL_BATCH = 200, MAX_STAR_PAGES = 5;
@@ -351,11 +351,17 @@ function activeFilters(s) {
 }
 /* ---------- language ---------- */
 // share of letters that are not Latin script (Chinese, Japanese, Korean, Cyrillic, Arabic, …)
+const fsMemo = new Map();
 function foreignShare(text) {
-  const L = (text || '').match(/\p{L}/gu);
-  if (!L) return { n: 0, r: 0 };
-  let n = 0; for (const ch of L) if (!/\p{Script=Latin}/u.test(ch)) n++;
-  return { n, r: n / L.length };
+  text = text || '';
+  let v = fsMemo.get(text);
+  if (v) return v;
+  const L = text.match(/\p{L}/gu);
+  let n = 0; if (L) for (const ch of L) if (!/\p{Script=Latin}/u.test(ch)) n++;
+  v = { n, r: L ? n / L.length : 0 };
+  if (fsMemo.size > 3000) fsMemo.clear();
+  fsMemo.set(text, v);
+  return v;
 }
 function isForeign(it) { const f = foreignShare(it.n.split('/')[1] + ' ' + it.d); return f.n >= 2 && f.r >= 0.3; }
 function needsTr(text) { const f = foreignShare(text); return f.n >= 2 && f.r >= 0.15; }
@@ -496,17 +502,17 @@ function rateError(reset) {
   e.reset = reset; return e;
 }
 const MAX_WAIT = 65e3; // short limits (search is per minute) are waited out automatically
-let waitTimer = null;
+let waiting = 0;
 function waitLimit(ms) {
   return new Promise(res => {
-    const end = Date.now() + ms;
+    const end = Date.now() + ms; let iv = null; waiting++;
     const tickW = () => {
       const left = Math.ceil((end - Date.now()) / 1000);
-      if (left <= 0) { clearInterval(waitTimer); waitTimer = null; hideUndo(); res(); return; }
+      if (left <= 0) { clearInterval(iv); if (--waiting === 0) hideUndo(); res(); return; }
       $('undoTxt').textContent = 'GitHub limit reached — continuing by itself in ' + left + ' s';
       $('undo').classList.add('on', 'toast'); clearTimeout(undoTimer);
     };
-    clearInterval(waitTimer); tickW(); waitTimer = setInterval(tickW, 1000);
+    tickW(); iv = setInterval(tickW, 1000);
   });
 }
 async function gh(path, opt) {
@@ -1180,15 +1186,15 @@ function renderSel() {
 }
 function bulk(kind) {
   if (!sel.size) return;
-  const undo = snapshot(['hidden', 'pinned', 'unstar']);
+  const undo = snapshot(['hidden', 'pinned', 'unstar', 'groups']);
   const vals = [...sel.values()], n = vals.length;
   if (kind === 'fav') {
     const allFav = vals.every(v => S.pinned[v.it.id]);
-    for (const { it } of vals) { if (allFav) delete S.pinned[it.id]; else { S.pinned[it.id] = it; delete S.unstar[it.id]; } }
+    for (const { it } of vals) { if (allFav) { delete S.pinned[it.id]; delete S.groups[it.id]; } else { S.pinned[it.id] = it; delete S.unstar[it.id]; } }
     showUndo((allFav ? 'Removed ' : 'Added ') + n + (allFav ? ' from' : ' to') + ' Favorites', undo);
   } else {
     for (const { it, ctx } of vals) {
-      if (ctx.name === 'watch') { delete S.pinned[it.id]; if (ctx.starred && ctx.starred.has(it.id)) S.unstar[it.id] = { n: it.n, u: it.u, at: Date.now() }; }
+      if (ctx.name === 'watch') { delete S.pinned[it.id]; delete S.groups[it.id]; if (ctx.starred && ctx.starred.has(it.id)) S.unstar[it.id] = { n: it.n, u: it.u, at: Date.now() }; }
       else S.hidden[it.id] = { n: it.n, u: it.u, at: Date.now() };
     }
     showUndo((tab === 'watch' ? 'Removed ' : 'Hidden: ') + n + ' repos', undo);
@@ -1364,7 +1370,8 @@ async function scanReleases() {
   if (relScan || !wantRel()) return;
   const base = SR ? SR.items : ((topicCache() || {}).items || []);
   const s = S.settings, keep = s.relOnly; s.relOnly = false;
-  const todo = applyFilters(base, S, null, '', false).shown.filter(it => !S.rel[it.id]).slice(0, canBatch() ? 150 : 30);
+  const dlSort = (SR ? s.searchSort : s.sort) === 'downloads';
+  const todo = applyFilters(base, S, null, '', false).shown.filter(it => { const r = S.rel[it.id]; return !r || (dlSort && !r.none && r.dl == null); }).slice(0, canBatch() ? 150 : 30);
   s.relOnly = keep;
   if (!todo.length) return;
   let n = 0;
@@ -1715,14 +1722,14 @@ function blockOwner(it) {
   showUndo('Hiding everything from ' + it.o, undo);
 }
 function togglePin(it) {
-  const undo = snapshot(['pinned']);
-  if (S.pinned[it.id]) delete S.pinned[it.id]; else { S.pinned[it.id] = it; delete S.unstar[it.id]; }
+  const undo = snapshot(['pinned', 'groups']);
+  if (S.pinned[it.id]) { delete S.pinned[it.id]; delete S.groups[it.id]; } else { S.pinned[it.id] = it; delete S.unstar[it.id]; }
   changed(); renderAll();
   showUndo((S.pinned[it.id] ? 'Added to Favorites: ' : 'Removed from Favorites: ') + it.n, undo);
 }
 function removeWatch(it, ctx) {
-  const undo = snapshot(['pinned', 'unstar']);
-  delete S.pinned[it.id];
+  const undo = snapshot(['pinned', 'unstar', 'groups']);
+  delete S.pinned[it.id]; delete S.groups[it.id];
   if (ctx.starred.has(it.id)) S.unstar[it.id] = { n: it.n, u: it.u, at: Date.now() };
   changed(); renderAll();
   showUndo('Removed from Favorites: ' + it.n, undo);
@@ -1821,7 +1828,7 @@ function renderSettings() {
     toggle('Check latest releases when checking Favorites', 'releases', 'Favorites tab only (same as the Check releases box there), includes pre-releases. Each repo costs one API call and is only re-checked after it gets a new push; max ' + MAX_REL_CHECKS + ' per refresh. Repos you marked as installed are always checked. You can check any single repo from its ▾ More panel. With a token, up to 40 repos are checked in one request, so up to ' + MAX_REL_BATCH + ' per refresh.')));
 
   const tok = h('input', { type: 'password', value: s.token, placeholder: 'ghp_… or github_pat_…', autocomplete: 'off',
-    onchange: e => { s.token = e.target.value.trim(); tokenBad = false; syncFails = 0; ETAG.clear(); save(); renderBanners(); renderSyncStatus(); if (syncOn()) syncNow(); } });
+    onchange: e => { s.token = e.target.value.trim(); tokenBad = false; syncFails = 0; ETAG.clear(); for (const k in rate) delete rate[k]; save(); renderBanners(); renderSyncStatus(); if (syncOn()) syncNow(); } });
   root.append(group('grp-sync', 'Sync & token', og('grp-sync'),
     h('div', { class: 'hint', style: 'margin-bottom:10px' }, 'Keeps favorites, installed versions, hidden repos and authors, muted words, topics and filters the same on every device, using a private Gist on your GitHub account. Paste the same token on each device once; after that it syncs by itself. Theme stays per device.'),
     h('div', { class: 'field' }, h('label', { class: 'l' }, 'GitHub token'),
@@ -2073,7 +2080,11 @@ $('selFav').onclick = () => bulk('fav');
 $('selHide').onclick = () => bulk('hide');
 $('selX').onclick = endSelect;
 wireCards($('feedList')); wireCards($('watchList'));
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && selecting) endSelect(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || (e.target.closest && e.target.closest('input,textarea,select'))) return;
+  if (histDepth > 0) history.back(); else if (selecting) endSelect();
+});
+if (history.state && history.state.ksu > 0) { histIgnore++; history.go(-history.state.ksu); }
 $('favView').onchange = e => { S.settings.favView = e.target.value; save(); renderWatch(); };
 $('favRel').onchange = e => { S.settings.releases = e.target.checked; save(); renderWatch(); };
 $('favLookup').onchange = e => { S.settings.favWithLookup = e.target.checked; save(); };
